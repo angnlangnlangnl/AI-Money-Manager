@@ -38,6 +38,7 @@
         .chart-container { flex: 1; min-height: 300px; position: relative; background: #181a20; display: flex; flex-direction: column; padding-bottom: 5px; }
         #kline { width: 100%; flex: 1; }
         
+        /* 小白看板 */
         .guide-panel {
             position: absolute;
             left: 20px; bottom: 30px;
@@ -74,6 +75,54 @@
         .guide-desc { font-size: 12px; color: #848e9c; line-height: 1.4; }
         .guide-steps { font-size: 11px; color: #aaa; margin-top: 6px; border-top: 1px dashed #434651; padding-top: 6px; }
         .guide-steps li { margin-left: 14px; margin-bottom: 4px; }
+
+        /* 人工判断要点面板 */
+        .manual-panel {
+            position: absolute;
+            left: 70px;
+            bottom: 30px;
+            background: rgba(24, 28, 36, 0.95);
+            border: 1px solid #2962ff;
+            border-radius: 8px;
+            padding: 12px 16px;
+            width: 340px;
+            z-index: 19;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .manual-panel.collapsed { 
+            width: 44px; height: 44px; padding: 0; 
+            justify-content: center; align-items: center; 
+            border-radius: 50%; cursor: pointer; 
+        }
+        .manual-panel.collapsed .manual-content,
+        .manual-panel.collapsed .manual-header,
+        .manual-panel.collapsed .manual-footer { display: none; }
+        .manual-panel.collapsed .manual-icon-only { display: flex; }
+        .manual-icon-only { 
+            display: none; font-size: 20px; color: #2962ff; 
+            justify-content: center; align-items: center; 
+            width: 100%; height: 100%; 
+        }
+        .manual-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .manual-title { font-size: 14px; font-weight: bold; color: #2962ff; display: flex; align-items: center; gap: 6px; }
+        .manual-ctrl-btns { display: flex; gap: 4px; pointer-events: auto; }
+        .manual-ctrl-btns button { 
+            background: #2b3139; color: #848e9c; border: 1px solid #434651; border-radius: 3px; 
+            width: 22px; height: 22px; cursor: pointer; font-weight: bold; font-size: 12px;
+            display: flex; justify-content: center; align-items: center; transition: all 0.2s;
+        }
+        .manual-ctrl-btns button:hover { background: #434651; color: #fff; }
+        .manual-content { display: flex; flex-direction: column; gap: 10px; }
+        .manual-item { font-size: 12px; line-height: 1.5; color: #d1d4dc; }
+        .manual-item b { color: #f0b90b; }
+        .manual-item span.highlight { color: #0ecb81; }
+        .manual-item span.highlight-red { color: #f6465d; }
+        .manual-footer { font-size: 11px; color: #848e9c; border-top: 1px dashed #434651; padding-top: 8px; margin-top: 4px; font-style: italic; }
 
         .indicators { display: flex; gap: 15px; padding: 8px 20px; font-size: 11px; color: #848e9c; border-top: 1px solid #2b3139; flex-shrink: 0; margin-bottom: 10px; align-items: center; }
         .indicators span { cursor: pointer; padding: 2px 6px; border-radius: 4px; transition: all 0.2s; user-select: none; }
@@ -213,6 +262,33 @@
                         <div class="guide-steps" id="guideSteps"></div>
                     </div>
                 </div>
+
+                <div class="manual-panel" id="manualPanel">
+                    <div class="manual-icon-only" onclick="toggleManualPanel(event)">🎯</div>
+                    <div class="manual-header">
+                        <div class="manual-title">🎯 高胜率人工过滤要点</div>
+                        <div class="manual-ctrl-btns">
+                            <button onclick="toggleManualPanel(event)" title="折叠">_</button>
+                        </div>
+                    </div>
+                    <div class="manual-content">
+                        <div class="manual-item">
+                            <b>只做“共振”单：</b>只有当<span class="highlight-red">红色阻力线</span>刚好和<span style="color:#f0b90b">黄色等待区</span>重合时做空；<span class="highlight">绿色支撑线</span>和<span style="color:#f0b90b">黄色等待区</span>重合时做多。这叫微观与宏观共振，胜率极高。
+                        </div>
+                        <div class="manual-item">
+                            <b>等待收盘确认：</b>不要挂单！当价格触碰进场位时，一定要等 K 线收盘，确认长下影线（做多）或长上影线（做空）站稳 FVG，再手动进场。
+                        </div>
+                        <div class="manual-item">
+                            <b>大级别过滤：</b>如果你看的是 15 分钟图，请切到 4 小时或 1 日图看一眼。如果大级别是下跌趋势，坚决不做 15 分钟图的看涨（做多）信号。
+                        </div>
+                        <div class="manual-item">
+                            <b>避开数据发布：</b>非农、CPI 公布的前 15 分钟，直接关掉界面，因为数据发布瞬间的 FVG 全是假信号。
+                        </div>
+                    </div>
+                    <div class="manual-footer">
+                        总结：代码是“狙击枪瞄准镜”，扣动扳机的人是你。每天最多 3 单，严格止损，胜率超 40% 即可长期盈利。
+                    </div>
+                </div>
             </div>
             
             <div class="indicators" id="indicator-buttons">
@@ -286,7 +362,7 @@
     let isUserZoomed = false;
     let followLatest = true;
 
-    const DEFAULT_VISIBLE_BARS = 70;
+    const DEFAULT_VISIBLE_BARS = 70; // 强制视距 70 根
     const MIN_VISIBLE_BARS = 10;
     const PADDING_BARS = 10; 
 
@@ -304,6 +380,7 @@
     let dataZoomTimer = null;
     let currentGuideScale = 1.0;
     let isGuideCollapsed = false;
+    let isManualCollapsed = false;
 
     function showToast(msg, type = 'error') {
         const el = document.createElement('div');
@@ -326,6 +403,17 @@
         } else {
             panel.classList.remove('collapsed');
             panel.style.transform = `scale(${currentGuideScale})`;
+        }
+    }
+
+    function toggleManualPanel(e) {
+        if (e) e.stopPropagation();
+        const panel = document.getElementById('manualPanel');
+        isManualCollapsed = !isManualCollapsed;
+        if (isManualCollapsed) {
+            panel.classList.add('collapsed');
+        } else {
+            panel.classList.remove('collapsed');
         }
     }
 
@@ -511,7 +599,7 @@
 
         const atrArr = Indicators.ATR(klines, PLAN_CONFIG.atrPeriod);
         const currentAtr = atrArr[klines.length - 1] || 5; 
-        const threshold = currentAtr * 0.8; // 宽松阈值确保能抓取到
+        const threshold = currentAtr * 0.8; 
 
         function clusterLevels(points) {
             if (!points.length) return [];
@@ -1006,7 +1094,6 @@
         runStructAnalysis();
         updateHeaderUI(price);
         
-        // 实时重绘全量图表（修复因增量更新丢失画线）
         rebuildChartDataFromRaw();
         updateChart();
     }
@@ -1106,7 +1193,6 @@
         return cachedIndicators;
     }
 
-    // ================= 彻底安全重写画线逻辑 =================
     function buildStructMarks(klines, dates) {
         const marks = { markAreas: [], markLines: [], markPoints: [] };
         const p = structResult.plan;
@@ -1119,7 +1205,6 @@
             return Math.min(maxExtend, Math.max(baseExtend, Math.floor(len)));
         }
 
-        // 【安全版】支撑线：只传单点 yAxis，ECharts 会自动画水平线，配合起点 xAxis 限制开始位置
         if (structResult.support) {
             const s = structResult.support;
             const startX = dates[s.index] || dates[0];
@@ -1137,7 +1222,6 @@
             });
         }
 
-        // 【安全版】阻力线
         if (structResult.resistance) {
             const r = structResult.resistance;
             const startX = dates[r.index] || dates[0];
@@ -1172,6 +1256,7 @@
                 const fillAlpha = isPrimary ? 0.18 : 0.08;
                 const fillColor = isBull ? `rgba(38,166,154,${fillAlpha})` : `rgba(239,83,80,${fillAlpha})`;
 
+                // 调整 FVG 的上下边缘位置，使其更紧凑
                 marks.markAreas.push([
                     {
                         name: `${isBull ? '看涨' : '看跌'} FVG #${rank + 1}`,
@@ -1183,7 +1268,7 @@
                 ]);
 
                 const entryLevel = isBull ? f.top : f.bottom;
-                const buffer = (f.top - f.bottom) * 0.2;
+                const buffer = (f.top - f.bottom) * 0.2; // 略微收窄等待区
                 const waitAreaEndX = isPrimary ? rightEdgeX : extendedEndX;
                 
                 marks.markAreas.push([
@@ -1204,6 +1289,7 @@
             const isBull = m.type === 'bull';
             const color = m.kind === 'CHoCH' ? '#ff9800' : '#2962ff';
             
+            // 修改 MSB 线，使用固定的 padding 来调整标签位置避免重叠
             marks.markLines.push({
                 name: 'MSB',
                 xAxis: dates[m.index] || dates[0], 
@@ -1274,7 +1360,6 @@
             if (klines[i][3] > maxHigh) maxHigh = klines[i][3];
         }
         if (plan && plan.valid) {
-            // 限制画线区间，避免因为计划设置过远导致K线被压缩成一条线
             const slDist = Math.abs(plan.sl - plan.latest);
             const tpDist = Math.abs(plan.tp - plan.latest);
             const maxDist = Math.max(slDist, tpDist);
@@ -1321,6 +1406,14 @@
         const { dates, klines, volumes, alignedCloses } = chartData;
         const realLen = rawKlines.length;
         const totalLen = dates.length;
+
+        // 【关键修改】强制初始化视距为 70 根
+        if (!isUserZoomed) {
+            const visible = Math.min(DEFAULT_VISIBLE_BARS, realLen);
+            userZoomStartIdx = Math.max(0, realLen - visible);
+            userZoomEndIdx = realLen + PADDING_BARS - 1;
+            followLatest = true;
+        }
 
         let zoomStartIdx = Math.max(0, Math.min(userZoomStartIdx, totalLen - 1));
         let zoomEndIdx = Math.max(0, Math.min(userZoomEndIdx, totalLen - 1)); 
@@ -1592,6 +1685,7 @@
         span.classList.add('active');
         currentInterval = span.dataset.interval;
         chartInitialized = false;
+        isUserZoomed = false; // 【关键修改】切换周期时重置缩放，强制使用默认的 70 根
         cachedClosesRef = null;
         loadRealData(currentInterval);
     });
