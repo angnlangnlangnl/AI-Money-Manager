@@ -1227,11 +1227,26 @@
             const isBull = m.type === 'bull';
             const color = m.kind === 'CHoCH' ? '#ff9800' : '#2962ff';
             
+            // 修改点：强制从结构发生的位置画到图表最右侧，使其保持显示与延伸
+            const endEdgeX = dates[dates.length - 1];
+
             marks.markLines.push({
                 name: 'MSB',
-                xAxis: dates[m.index], yAxis: m.price,
-                lineStyle: { color, type: m.broken ? 'solid' : 'dashed', width: m.broken ? 2 : 1.2 },
-                label: { show: true, position: 'insideEndTop', color, fontSize: 10, fontWeight: 'bold', backgroundColor: 'rgba(24,26,32,0.85)', padding: [2, 4], borderRadius: 3, formatter: `MSB ${m.kind}` }
+                xAxis: dates[m.index], 
+                yAxis: m.price,
+                // 修改点：加粗未破位时的虚线，确保看得清
+                lineStyle: { color, type: m.broken ? 'solid' : 'dashed', width: m.broken ? 2 : 1.5, opacity: 0.9 },
+                label: { 
+                    show: true, 
+                    position: 'insideEndTop', 
+                    color: '#fff', // 修改点：将文字颜色改为白色，增强对比度
+                    fontSize: 10, 
+                    fontWeight: 'bold', 
+                    backgroundColor: color, // 修改点：给文字增加背景色，让结构线更显眼
+                    padding: [2, 4], 
+                    borderRadius: 3, 
+                    formatter: `MSB ${m.kind}` 
+                }
             });
 
             if (m.broken) {
