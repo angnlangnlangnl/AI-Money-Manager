@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -38,33 +39,74 @@
         .chart-container { flex: 1; min-height: 300px; position: relative; background: #181a20; display: flex; flex-direction: column; padding-bottom: 5px; }
         #kline { width: 100%; flex: 1; }
         
-        /* 右下角小白看板样式 */
+        /* 修改：左下角小白看板样式 */
         .guide-panel {
             position: absolute;
-            right: 75px; /* 避开右侧坐标轴 */
+            left: 20px; /* 靠左显示 */
             bottom: 30px; /* 避开下方时间轴 */
             background: rgba(30, 35, 41, 0.92);
             border: 1px solid #434651;
             border-radius: 8px;
             padding: 12px 16px;
-            width: 260px;
+            width: 280px;
             z-index: 20;
             backdrop-filter: blur(8px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.7);
             display: flex;
             flex-direction: column;
             gap: 8px;
-            pointer-events: none; /* 防止遮挡拖拽和缩放 */
-            transition: all 0.3s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: left bottom;
+            overflow: hidden;
         }
+        
+        /* 折叠状态 */
+        .guide-panel.collapsed {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .guide-panel.collapsed .guide-content {
+            display: none;
+        }
+        .guide-panel.collapsed .guide-header {
+            display: none;
+        }
+        .guide-panel.collapsed .guide-icon-only {
+            display: flex;
+        }
+        .guide-icon-only {
+            display: none;
+            font-size: 20px;
+            color: #f0b90b;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
         .guide-panel.ready-bull { border-color: #0ecb81; box-shadow: 0 0 15px rgba(14,203,129,0.4); }
         .guide-panel.ready-bear { border-color: #f6465d; box-shadow: 0 0 15px rgba(246,70,93,0.4); }
         .guide-panel.fail { border-color: #848e9c; opacity: 0.7; }
         
+        .guide-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
         .guide-title { font-size: 13px; font-weight: bold; color: #f0b90b; display: flex; align-items: center; gap: 6px; }
+        
+        .guide-ctrl-btns { display: flex; gap: 4px; pointer-events: auto; }
+        .guide-ctrl-btns button { 
+            background: #2b3139; color: #848e9c; border: 1px solid #434651; border-radius: 3px; 
+            width: 22px; height: 22px; cursor: pointer; font-weight: bold; font-size: 12px;
+            display: flex; justify-content: center; align-items: center; transition: all 0.2s;
+        }
+        .guide-ctrl-btns button:hover { background: #434651; color: #fff; }
+        
+        .guide-content { display: flex; flex-direction: column; gap: 8px; }
         .guide-action { font-size: 16px; font-weight: bold; color: #eaecef; margin-top: 2px; }
         .guide-desc { font-size: 12px; color: #848e9c; line-height: 1.4; }
-        .guide-price { font-family: monospace; font-size: 14px; font-weight: bold; color: #f0b90b; }
         .guide-steps { font-size: 11px; color: #aaa; margin-top: 6px; border-top: 1px dashed #434651; padding-top: 6px; }
         .guide-steps li { margin-left: 14px; margin-bottom: 4px; }
 
@@ -200,14 +242,28 @@
             <div class="chart-container">
                 <div id="kline"></div>
                 
-                <!-- 新增：右下角小白信号看板 -->
+                <!-- 修改：左下角小白信号看板，支持折叠成图标 -->
                 <div class="guide-panel" id="guidePanel">
-                    <div class="guide-title">
-                        <span>📝 小白智能提示</span>
+                    <!-- 折叠状态显示的图标 -->
+                    <div class="guide-icon-only" onclick="toggleGuidePanel(event)">
+                        📝
                     </div>
-                    <div class="guide-action" id="guideAction">等待数据结构...</div>
-                    <div class="guide-desc" id="guideDesc">正在识别 FVG 和 MSB 结构，请稍候。</div>
-                    <div class="guide-steps" id="guideSteps"></div>
+                    <!-- 展开状态显示的内容 -->
+                    <div class="guide-header">
+                        <div class="guide-title">
+                            <span>📝 小白智能提示</span>
+                        </div>
+                        <div class="guide-ctrl-btns">
+                            <button onclick="changeGuideScale(-0.1, event)" title="缩小">-</button>
+                            <button onclick="changeGuideScale(0.1, event)" title="放大">+</button>
+                            <button onclick="toggleGuidePanel(event)" title="折叠">_</button>
+                        </div>
+                    </div>
+                    <div class="guide-content">
+                        <div class="guide-action" id="guideAction">等待数据结构...</div>
+                        <div class="guide-desc" id="guideDesc">正在识别 FVG 和 MSB 结构，请稍候。</div>
+                        <div class="guide-steps" id="guideSteps"></div>
+                    </div>
                 </div>
             </div>
             
@@ -299,6 +355,10 @@
 
     let dataZoomTimer = null;
 
+    // 用于记录小白看板的当前缩放比例
+    let currentGuideScale = 1.0;
+    let isGuideCollapsed = false;
+
     function showToast(msg, type = 'error') {
         const el = document.createElement('div');
         el.textContent = msg;
@@ -309,6 +369,34 @@
         document.body.appendChild(el);
         requestAnimationFrame(() => el.style.opacity = '1');
         setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 3000);
+    }
+
+    // 控制小白看板的折叠/展开
+    function toggleGuidePanel(e) {
+        if (e) e.stopPropagation(); // 阻止事件冒泡
+        const panel = document.getElementById('guidePanel');
+        isGuideCollapsed = !isGuideCollapsed;
+        if (isGuideCollapsed) {
+            panel.classList.add('collapsed');
+        } else {
+            panel.classList.remove('collapsed');
+            // 展开时恢复之前的缩放比例
+            panel.style.transform = `scale(${currentGuideScale})`;
+        }
+    }
+
+    // 控制小白看板的放大与缩小
+    function changeGuideScale(delta, e) {
+        if (e) e.stopPropagation(); // 阻止事件冒泡，防止点击按钮时触发展开/折叠
+        currentGuideScale += delta;
+        // 限制缩放范围：0.6 倍到 1.5 倍
+        if (currentGuideScale < 0.6) currentGuideScale = 0.6;
+        if (currentGuideScale > 1.5) currentGuideScale = 1.5;
+        
+        const panel = document.getElementById('guidePanel');
+        if (!isGuideCollapsed) {
+            panel.style.transform = `scale(${currentGuideScale})`;
+        }
     }
 
     function processTickUpdate() {
@@ -634,7 +722,7 @@
             structResult = { fvg: null, fvgs: [], msb: null, plan: null, support: null, resistance: null };
             updateRRPanel();
             updateOrderDataPanel();
-            updateGuidePanel(); // 更新小白看板
+            updateGuidePanel();
             return;
         }
         const fvgs = detectFVGs(rawKlines);
@@ -646,10 +734,9 @@
         structResult = { fvg, fvgs, msb, plan, support, resistance };
         updateRRPanel();
         updateOrderDataPanel();
-        updateGuidePanel(); // 更新小白看板
+        updateGuidePanel();
     }
 
-    // 新增：更新右下角小白看板的内容
     function updateGuidePanel() {
         const panel = document.getElementById('guidePanel');
         const actionEl = document.getElementById('guideAction');
@@ -657,7 +744,9 @@
         const stepsEl = document.getElementById('guideSteps');
         const p = structResult.plan;
 
+        // 重置状态类，保留折叠状态
         panel.className = 'guide-panel';
+        if (isGuideCollapsed) panel.classList.add('collapsed');
 
         if (!p || p.status === 'invalid') {
             actionEl.innerText = '⏳ 暂无交易计划';
