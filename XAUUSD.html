@@ -38,11 +38,9 @@
         .chart-container { flex: 1; min-height: 300px; position: relative; background: #181a20; display: flex; flex-direction: column; padding-bottom: 5px; }
         #kline { width: 100%; flex: 1; }
         
-        /* 修改：左下角小白看板样式 */
         .guide-panel {
             position: absolute;
-            left: 20px; /* 靠左显示 */
-            bottom: 30px; /* 避开下方时间轴 */
+            left: 20px; bottom: 30px;
             background: rgba(30, 35, 41, 0.92);
             border: 1px solid #434651;
             border-radius: 8px;
@@ -58,51 +56,19 @@
             transform-origin: left bottom;
             overflow: hidden;
         }
-        
-        /* 折叠状态 */
-        .guide-panel.collapsed {
-            width: 44px;
-            height: 44px;
-            padding: 0;
-            justify-content: center;
-            align-items: center;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-        .guide-panel.collapsed .guide-content {
-            display: none;
-        }
-        .guide-panel.collapsed .guide-header {
-            display: none;
-        }
-        .guide-panel.collapsed .guide-icon-only {
-            display: flex;
-        }
-        .guide-icon-only {
-            display: none;
-            font-size: 20px;
-            color: #f0b90b;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            height: 100%;
-        }
-
+        .guide-panel.collapsed { width: 44px; height: 44px; padding: 0; justify-content: center; align-items: center; border-radius: 50%; cursor: pointer; }
+        .guide-panel.collapsed .guide-content { display: none; }
+        .guide-panel.collapsed .guide-header { display: none; }
+        .guide-panel.collapsed .guide-icon-only { display: flex; }
+        .guide-icon-only { display: none; font-size: 20px; color: #f0b90b; justify-content: center; align-items: center; width: 100%; height: 100%; }
         .guide-panel.ready-bull { border-color: #0ecb81; box-shadow: 0 0 15px rgba(14,203,129,0.4); }
         .guide-panel.ready-bear { border-color: #f6465d; box-shadow: 0 0 15px rgba(246,70,93,0.4); }
         .guide-panel.fail { border-color: #848e9c; opacity: 0.7; }
-        
         .guide-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
         .guide-title { font-size: 13px; font-weight: bold; color: #f0b90b; display: flex; align-items: center; gap: 6px; }
-        
         .guide-ctrl-btns { display: flex; gap: 4px; pointer-events: auto; }
-        .guide-ctrl-btns button { 
-            background: #2b3139; color: #848e9c; border: 1px solid #434651; border-radius: 3px; 
-            width: 22px; height: 22px; cursor: pointer; font-weight: bold; font-size: 12px;
-            display: flex; justify-content: center; align-items: center; transition: all 0.2s;
-        }
+        .guide-ctrl-btns button { background: #2b3139; color: #848e9c; border: 1px solid #434651; border-radius: 3px; width: 22px; height: 22px; cursor: pointer; font-weight: bold; font-size: 12px; display: flex; justify-content: center; align-items: center; transition: all 0.2s; }
         .guide-ctrl-btns button:hover { background: #434651; color: #fff; }
-        
         .guide-content { display: flex; flex-direction: column; gap: 8px; }
         .guide-action { font-size: 16px; font-weight: bold; color: #eaecef; margin-top: 2px; }
         .guide-desc { font-size: 12px; color: #848e9c; line-height: 1.4; }
@@ -145,25 +111,15 @@
         .trade-row label { width: 70px; font-size: 12px; color: #848e9c; }
         .trade-row input, .trade-row select { flex: 1; background: #0a0a12; border: 1px solid #2a2a3a; border-radius: 4px; padding: 8px 10px; color: #eaecef; font-size: 13px; outline: none; }
 
-        .rr-panel {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(24, 28, 36, 0.95); border: 1px solid #434651; padding: 5px 16px; border-radius: 6px;
-            backdrop-filter: blur(6px); box-shadow: 0 4px 16px rgba(0,0,0,0.8); display: flex; flex-direction: row; align-items: center; gap: 12px;
-            z-index: 10; pointer-events: none; white-space: nowrap;
-        }
+        .rr-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(24, 28, 36, 0.95); border: 1px solid #434651; padding: 5px 16px; border-radius: 6px; backdrop-filter: blur(6px); box-shadow: 0 4px 16px rgba(0,0,0,0.8); display: flex; flex-direction: row; align-items: center; gap: 12px; z-index: 10; pointer-events: none; white-space: nowrap; }
         .rr-panel.invalid { border-color: #f6465d; box-shadow: 0 0 12px rgba(246,70,93,0.6); }
         .rr-panel.wait { border-color: #f0b90b; box-shadow: 0 0 12px rgba(240,185,11,0.4); }
         .rr-panel.ready { border-color: #0ecb81; box-shadow: 0 0 15px rgba(14,203,129,0.6); }
-        
         .rr-item { display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .rr-label { font-size: 10px; color: #8b95a5; margin-bottom: 3px; white-space: nowrap; }
         .rr-value { font-size: 13px; font-family: monospace; font-weight: bold; white-space: nowrap; }
         .rr-divider { width: 1px; height: 22px; background: #434651; margin: 0 2px; }
-        
-        .rr-signal {
-            font-size: 14px; padding: 4px 12px; border-radius: 4px; font-weight: bold; white-space: nowrap;
-            display: inline-block; line-height: 1.2;
-        }
+        .rr-signal { font-size: 14px; padding: 4px 12px; border-radius: 4px; font-weight: bold; white-space: nowrap; display: inline-block; line-height: 1.2; }
         .rr-signal.bull-wait { color: #f0b90b; background: rgba(240,185,11,0.15); border: 1px solid rgba(240,185,11,0.3); }
         .rr-signal.bull-ready { color: #181a20; background: #0ecb81; border: 1px solid #0ecb81; box-shadow: 0 0 8px #0ecb81; }
         .rr-signal.bear-wait { color: #f0b90b; background: rgba(240,185,11,0.15); border: 1px solid rgba(240,185,11,0.3); }
@@ -241,17 +197,10 @@
             <div class="chart-container">
                 <div id="kline"></div>
                 
-                <!-- 修改：左下角小白信号看板，支持折叠成图标 -->
                 <div class="guide-panel" id="guidePanel">
-                    <!-- 折叠状态显示的图标 -->
-                    <div class="guide-icon-only" onclick="toggleGuidePanel(event)">
-                        📝
-                    </div>
-                    <!-- 展开状态显示的内容 -->
+                    <div class="guide-icon-only" onclick="toggleGuidePanel(event)">📝</div>
                     <div class="guide-header">
-                        <div class="guide-title">
-                            <span>📝 小白智能提示</span>
-                        </div>
+                        <div class="guide-title"><span>📝 小白智能提示</span></div>
                         <div class="guide-ctrl-btns">
                             <button onclick="changeGuideScale(-0.1, event)" title="缩小">-</button>
                             <button onclick="changeGuideScale(0.1, event)" title="放大">+</button>
@@ -353,8 +302,6 @@
     const RENDER_THROTTLE_MS = 250; 
 
     let dataZoomTimer = null;
-
-    // 用于记录小白看板的当前缩放比例
     let currentGuideScale = 1.0;
     let isGuideCollapsed = false;
 
@@ -370,32 +317,25 @@
         setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 200); }, 3000);
     }
 
-    // 控制小白看板的折叠/展开
     function toggleGuidePanel(e) {
-        if (e) e.stopPropagation(); // 阻止事件冒泡
+        if (e) e.stopPropagation();
         const panel = document.getElementById('guidePanel');
         isGuideCollapsed = !isGuideCollapsed;
         if (isGuideCollapsed) {
             panel.classList.add('collapsed');
         } else {
             panel.classList.remove('collapsed');
-            // 展开时恢复之前的缩放比例
             panel.style.transform = `scale(${currentGuideScale})`;
         }
     }
 
-    // 控制小白看板的放大与缩小
     function changeGuideScale(delta, e) {
-        if (e) e.stopPropagation(); // 阻止事件冒泡，防止点击按钮时触发展开/折叠
+        if (e) e.stopPropagation();
         currentGuideScale += delta;
-        // 限制缩放范围：0.6 倍到 1.5 倍
         if (currentGuideScale < 0.6) currentGuideScale = 0.6;
         if (currentGuideScale > 1.5) currentGuideScale = 1.5;
-        
         const panel = document.getElementById('guidePanel');
-        if (!isGuideCollapsed) {
-            panel.style.transform = `scale(${currentGuideScale})`;
-        }
+        if (!isGuideCollapsed) panel.style.transform = `scale(${currentGuideScale})`;
     }
 
     function processTickUpdate() {
@@ -558,6 +498,76 @@
         return { highs, lows };
     }
 
+    function getLatestSupportResistance(klines) {
+        if (!klines || klines.length < 5) return { support: null, resistance: null };
+        
+        const lookback = 2; 
+        const scanCount = 70; 
+        const startIdx = Math.max(lookback, klines.length - scanCount);
+        
+        const { highs, lows } = findSwingPoints(klines, lookback);
+        const recentHighs = highs.filter(h => h.index >= startIdx);
+        const recentLows = lows.filter(l => l.index >= startIdx);
+
+        const atrArr = Indicators.ATR(klines, PLAN_CONFIG.atrPeriod);
+        const currentAtr = atrArr[klines.length - 1] || 5; 
+        const threshold = currentAtr * 0.8; // 宽松阈值确保能抓取到
+
+        function clusterLevels(points) {
+            if (!points.length) return [];
+            points.sort((a, b) => a.price - b.price);
+            const clusters = [];
+            let currentCluster = { price: points[0].price, count: 1, lastIndex: points[0].index };
+            
+            for (let i = 1; i < points.length; i++) {
+                if (Math.abs(points[i].price - currentCluster.price) <= threshold) {
+                    currentCluster.price = (currentCluster.price * currentCluster.count + points[i].price) / (currentCluster.count + 1);
+                    currentCluster.count++;
+                    currentCluster.lastIndex = Math.max(currentCluster.lastIndex, points[i].index);
+                } else {
+                    clusters.push(currentCluster);
+                    currentCluster = { price: points[i].price, count: 1, lastIndex: points[i].index };
+                }
+            }
+            clusters.push(currentCluster);
+            return clusters;
+        }
+
+        const highClusters = clusterLevels(recentHighs);
+        const lowClusters = clusterLevels(recentLows);
+        const latestPrice = klines[klines.length - 1].c;
+
+        let resistance = null, maxResScore = -1;
+        highClusters.forEach(c => {
+            if (c.price > latestPrice) {
+                const score = c.count * 100 + c.lastIndex; 
+                if (score > maxResScore) { maxResScore = score; resistance = c; }
+            }
+        });
+
+        let support = null, maxSupScore = -1;
+        lowClusters.forEach(c => {
+            if (c.price < latestPrice) {
+                const score = c.count * 100 + c.lastIndex;
+                if (score > maxSupScore) { maxSupScore = score; support = c; }
+            }
+        });
+
+        if (!resistance && recentHighs.length > 0) {
+            const maxH = recentHighs.reduce((prev, curr) => (curr.price > prev.price) ? curr : prev);
+            resistance = { price: maxH.price, lastIndex: maxH.index, count: 1 };
+        }
+        if (!support && recentLows.length > 0) {
+            const minL = recentLows.reduce((prev, curr) => (curr.price < prev.price) ? curr : prev);
+            support = { price: minL.price, lastIndex: minL.index, count: 1 };
+        }
+
+        return { 
+            support: support ? { price: support.price, index: support.lastIndex, strength: support.count } : null,
+            resistance: resistance ? { price: resistance.price, index: resistance.lastIndex, strength: resistance.count } : null
+        };
+    }
+
     function detectMSB(klines) {
         const n = klines.length;
         if (n < PLAN_CONFIG.msbLookback + 5) return null;
@@ -694,28 +704,6 @@
         };
     }
 
-    function getLatestSupportResistance(klines) {
-        const { highs, lows } = findSwingPoints(klines, PLAN_CONFIG.swingLookback);
-        const latestPrice = klines[klines.length - 1].c;
-        
-        let resistance = null;
-        for (let i = highs.length - 1; i >= 0; i--) {
-            if (highs[i].price > latestPrice) {
-                resistance = highs[i];
-                break;
-            }
-        }
-        
-        let support = null;
-        for (let i = lows.length - 1; i >= 0; i--) {
-            if (lows[i].price < latestPrice) {
-                support = lows[i];
-                break;
-            }
-        }
-        return { support, resistance };
-    }
-
     function runStructAnalysis() {
         if (!rawKlines.length) {
             structResult = { fvg: null, fvgs: [], msb: null, plan: null, support: null, resistance: null };
@@ -743,7 +731,6 @@
         const stepsEl = document.getElementById('guideSteps');
         const p = structResult.plan;
 
-        // 重置状态类，保留折叠状态
         panel.className = 'guide-panel';
         if (isGuideCollapsed) panel.classList.add('collapsed');
 
@@ -1019,42 +1006,9 @@
         runStructAnalysis();
         updateHeaderUI(price);
         
-        updateChartIncremental(price, isNewBar);
-    }
-
-    function updateChartIncremental(price, isNewBar) {
-        if (!chartInitialized) return;
-        
-        if (isNewBar) {
-            rebuildChartDataFromRaw();
-            updateChart();
-            return;
-        }
-        
-        const realLen = rawKlines.length;
-        const lastItem = rawKlines[realLen - 1];
-        
-        chartData.klines[realLen - 1] = [lastItem.o, lastItem.c, lastItem.l, lastItem.h];
-        chartData.volumes[realLen - 1] = lastItem.v;
-        
-        const lastKline = chartData.klines[realLen - 1];
-        let isUp = true;
-        if (lastKline && lastKline[0] !== '-') isUp = lastKline[1] >= lastKline[0];
-        const activeColor = isUp ? '#0ecb81' : '#f6465d';
-
-        myChart.setOption({
-            series: [{
-                id: 'klineMain',
-                data: chartData.klines,
-                markLine: {
-                    symbol: 'none', animation: false, lineStyle: { type: 'dashed', width: 1 }, 
-                    label: { position: 'end', distance: 2, color: '#181a20', backgroundColor: activeColor, padding: [2, 4], borderRadius: 2, fontSize: 11, formatter: function(params) { return formatNum(params.value, 2); } }, 
-                    data: [
-                        { yAxis: price, lineStyle: { color: activeColor, type: 'dashed', width: 1 }, label: { formatter: formatNum(price, 2), color: '#181a20', backgroundColor: activeColor, padding: [2, 4], borderRadius: 2, fontSize: 11, distance: 2 } }
-                    ]
-                }
-            }]
-        });
+        // 实时重绘全量图表（修复因增量更新丢失画线）
+        rebuildChartDataFromRaw();
+        updateChart();
     }
 
     async function loadRealData(interval) {
@@ -1152,24 +1106,52 @@
         return cachedIndicators;
     }
 
+    // ================= 彻底安全重写画线逻辑 =================
     function buildStructMarks(klines, dates) {
         const marks = { markAreas: [], markLines: [], markPoints: [] };
         const p = structResult.plan;
         
+        function getExtendLength(strength) {
+            const baseExtend = 8;
+            const maxExtend = 20;
+            const s = strength || 1;
+            const len = baseExtend + (s - 1) * ((maxExtend - baseExtend) / 4); 
+            return Math.min(maxExtend, Math.max(baseExtend, Math.floor(len)));
+        }
+
+        // 【安全版】支撑线：只传单点 yAxis，ECharts 会自动画水平线，配合起点 xAxis 限制开始位置
         if (structResult.support) {
+            const s = structResult.support;
+            const startX = dates[s.index] || dates[0];
+            
             marks.markLines.push({
                 name: '支撑结构',
-                xAxis: dates[structResult.support.index], yAxis: structResult.support.price,
-                lineStyle: { color: '#0ecb81', type: 'dashed', width: 1.5, opacity: 0.7 },
-                label: { show: true, position: 'insideEndTop', color: '#0ecb81', fontSize: 10, fontWeight: 'bold', formatter: `支撑结构 ${structResult.support.price.toFixed(1)}` }
+                xAxis: startX, 
+                yAxis: s.price,
+                lineStyle: { color: '#0ecb81', type: 'solid', width: 2 },
+                label: { 
+                    show: true, position: 'end', color: '#fff', backgroundColor: '#0ecb81', 
+                    padding: [3, 6], borderRadius: 2, fontSize: 10, fontWeight: 'bold', 
+                    formatter: `支撑 ${s.price.toFixed(1)} (${s.strength}次)` 
+                }
             });
         }
+
+        // 【安全版】阻力线
         if (structResult.resistance) {
+            const r = structResult.resistance;
+            const startX = dates[r.index] || dates[0];
+
             marks.markLines.push({
                 name: '阻力结构',
-                xAxis: dates[structResult.resistance.index], yAxis: structResult.resistance.price,
-                lineStyle: { color: '#f6465d', type: 'dashed', width: 1.5, opacity: 0.7 },
-                label: { show: true, position: 'insideEndTop', color: '#f6465d', fontSize: 10, fontWeight: 'bold', formatter: `阻力结构 ${structResult.resistance.price.toFixed(1)}` }
+                xAxis: startX,
+                yAxis: r.price,
+                lineStyle: { color: '#f6465d', type: 'solid', width: 2 },
+                label: { 
+                    show: true, position: 'end', color: '#fff', backgroundColor: '#f6465d', 
+                    padding: [3, 6], borderRadius: 2, fontSize: 10, fontWeight: 'bold', 
+                    formatter: `阻力 ${r.price.toFixed(1)} (${r.strength}次)` 
+                }
             });
         }
 
@@ -1178,14 +1160,12 @@
         if (structState.fvg && structResult.fvgs.length) {
             structResult.fvgs.forEach((f, rank) => {
                 const isBull = f.type === 'bull';
-                const startX = dates[f.startIndex];
+                const startX = dates[f.startIndex] || dates[0];
                 const endIdx = Math.min(klines.length - 1, f.startIndex + 9);
-                const endX = dates[endIdx];
+                const endX = dates[endIdx] || dates[dates.length - 1];
                 const rightEdgeX = dates[dates.length - 1];
-
-                // 核心修改点 1：计算次级 FVG 等待区延伸的终点位置（延长约 4 个中文字符的宽度，在 ECharts 中约等于 8 根 K 线的距离）
                 const extendedEndIdx = Math.min(dates.length - 1, endIdx + 8);
-                const extendedEndX = dates[extendedEndIdx];
+                const extendedEndX = dates[extendedEndIdx] || rightEdgeX;
 
                 const isPrimary = rank === 0;
                 const baseColor = isBull ? '#26a69a' : '#ef5350';
@@ -1204,8 +1184,6 @@
 
                 const entryLevel = isBull ? f.top : f.bottom;
                 const buffer = (f.top - f.bottom) * 0.2;
-                
-                // 核心修改点 2：主 FVG 的等待区延伸至图表最右侧，次级 FVG 的等待区延伸至 endX 加上约 8根K线长度
                 const waitAreaEndX = isPrimary ? rightEdgeX : extendedEndX;
                 
                 marks.markAreas.push([
@@ -1214,7 +1192,6 @@
                         xAxis: startX, 
                         yAxis: entryLevel - buffer, 
                         itemStyle: { color: 'rgba(240,185,11,0.10)', borderColor: '#f0b90b', borderWidth: 1, borderType: 'dotted' },
-                        // 核心修改点 3：非主 FVG 的等待区汉字变小并靠左，避免溢出
                         label: { show: true, position: 'insideRight', color: '#f0b90b', fontSize: isPrimary ? 10 : 9, fontWeight: isPrimary ? 'bold' : 'normal', formatter: `等待区` } 
                     },
                     { xAxis: waitAreaEndX, yAxis: entryLevel + buffer }
@@ -1227,31 +1204,17 @@
             const isBull = m.type === 'bull';
             const color = m.kind === 'CHoCH' ? '#ff9800' : '#2962ff';
             
-            // 修改点：强制从结构发生的位置画到图表最右侧，使其保持显示与延伸
-            const endEdgeX = dates[dates.length - 1];
-
             marks.markLines.push({
                 name: 'MSB',
-                xAxis: dates[m.index], 
+                xAxis: dates[m.index] || dates[0], 
                 yAxis: m.price,
-                // 修改点：加粗未破位时的虚线，确保看得清
                 lineStyle: { color, type: m.broken ? 'solid' : 'dashed', width: m.broken ? 2 : 1.5, opacity: 0.9 },
-                label: { 
-                    show: true, 
-                    position: 'insideEndTop', 
-                    color: '#fff', // 修改点：将文字颜色改为白色，增强对比度
-                    fontSize: 10, 
-                    fontWeight: 'bold', 
-                    backgroundColor: color, // 修改点：给文字增加背景色，让结构线更显眼
-                    padding: [2, 4], 
-                    borderRadius: 3, 
-                    formatter: `MSB ${m.kind}` 
-                }
+                label: { show: true, position: 'insideEndTop', color: '#fff', fontSize: 10, fontWeight: 'bold', backgroundColor: color, padding: [2, 4], borderRadius: 3, formatter: `MSB ${m.kind}` }
             });
 
             if (m.broken) {
                 marks.markPoints.push({
-                    coord: [dates[m.index], m.price],
+                    coord: [dates[m.index] || dates[0], m.price],
                     symbol: isBull ? 'pin' : 'pin',
                     symbolRotate: isBull ? 0 : 180,
                     symbolSize: 45,
@@ -1265,8 +1228,8 @@
         if (structState.plan && p.valid) {
             const startIdx = p.fvg ? p.fvg.startIndex : Math.max(0, klines.length - 5);
             const endIdx = klines.length - 1;
-            const startX = dates[startIdx];
-            const endX = dates[endIdx];
+            const startX = dates[startIdx] || dates[0];
+            const endX = dates[endIdx] || dates[dates.length - 1];
             const isBull = p.type === 'bull';
 
             marks.markAreas.push([
@@ -1291,7 +1254,7 @@
 
             if (p.status === 'ready') {
                 marks.markPoints.push({
-                    coord: [dates[klines.length - 1], p.entry],
+                    coord: [dates[klines.length - 1] || dates[0], p.entry],
                     symbol: 'triangle',
                     symbolRotate: p.type === 'bull' ? 0 : 180,
                     symbolSize: 18,
@@ -1311,11 +1274,16 @@
             if (klines[i][3] > maxHigh) maxHigh = klines[i][3];
         }
         if (plan && plan.valid) {
-            minLow = Math.min(minLow, plan.sl);
-            maxHigh = Math.max(maxHigh, plan.tp);
+            // 限制画线区间，避免因为计划设置过远导致K线被压缩成一条线
+            const slDist = Math.abs(plan.sl - plan.latest);
+            const tpDist = Math.abs(plan.tp - plan.latest);
+            const maxDist = Math.max(slDist, tpDist);
+            
+            if (slDist < maxDist * 3) minLow = Math.min(minLow, plan.sl);
+            if (tpDist < maxDist * 3) maxHigh = Math.max(maxHigh, plan.tp);
         }
         series.forEach(s => {
-            if (s.type === 'line' && s.yAxisIndex === 1) {
+            if (s.type === 'line' && s.yAxisIndex === 0) {
                 for (let i = startIdx; i <= endIdx; i++) {
                     const v = s.data && s.data[i];
                     if (v == null) continue;
@@ -1407,7 +1375,10 @@
         const structMarks = buildStructMarks(klines, dates);
 
         const klineSeries = {
-            id: 'klineMain', name: 'K线', type: 'candlestick', data: klines, xAxisIndex: 1, yAxisIndex: 1, z: 10,
+            id: 'klineMain', name: 'K线', type: 'candlestick', data: klines, 
+            xAxisIndex: 0, 
+            yAxisIndex: 0, 
+            z: 10,
             barMaxWidth: 18,
             itemStyle: { color: '#0ecb81', color0: '#f6465d', borderColor: '#0ecb81', borderColor0: '#f6465d' },
             markLine: { 
@@ -1432,18 +1403,18 @@
         const ind = getIndicators(closesForIndicator);
 
         if (indicatorState.MA && validCloseCount > 20) {
-            series.push({ name: 'MA5', type: 'line', data: ind.ma5, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#f0b90b', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
-            series.push({ name: 'MA10', type: 'line', data: ind.ma10, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#f7931a', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
-            series.push({ name: 'MA20', type: 'line', data: ind.ma20, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#00d4aa', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'MA5', type: 'line', data: ind.ma5, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#f0b90b', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'MA10', type: 'line', data: ind.ma10, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#f7931a', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'MA20', type: 'line', data: ind.ma20, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#00d4aa', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
         }
         if (indicatorState.EMA && validCloseCount > 26) {
-            series.push({ name: 'EMA12', type: 'line', data: ind.ema12, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#e879f9', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
-            series.push({ name: 'EMA26', type: 'line', data: ind.ema26, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#a78bfa', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'EMA12', type: 'line', data: ind.ema12, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#e879f9', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'EMA26', type: 'line', data: ind.ema26, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#a78bfa', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
         }
         if (indicatorState.BOLL && validCloseCount > 20) {
-            series.push({ name: 'BOLL上轨', type: 'line', data: ind.boll.upper, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#e879f9', width: 0.8, type: 'dashed' }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
-            series.push({ name: 'BOLL中轨', type: 'line', data: ind.boll.middle, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#f0b90b', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
-            series.push({ name: 'BOLL下轨', type: 'line', data: ind.boll.lower, xAxisIndex: 1, yAxisIndex: 1, lineStyle: { color: '#0ecb81', width: 0.8, type: 'dashed' }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'BOLL上轨', type: 'line', data: ind.boll.upper, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#e879f9', width: 0.8, type: 'dashed' }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'BOLL中轨', type: 'line', data: ind.boll.middle, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#f0b90b', width: 1 }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
+            series.push({ name: 'BOLL下轨', type: 'line', data: ind.boll.lower, xAxisIndex: 0, yAxisIndex: 0, lineStyle: { color: '#0ecb81', width: 0.8, type: 'dashed' }, symbol: 'none', smooth: false, z: 20, connectNulls: false });
         }
 
         let currentSeriesIndex = 2;
