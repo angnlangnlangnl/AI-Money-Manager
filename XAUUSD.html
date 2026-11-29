@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1184,6 +1183,10 @@
                 const endX = dates[endIdx];
                 const rightEdgeX = dates[dates.length - 1];
 
+                // 核心修改点 1：计算次级 FVG 等待区延伸的终点位置（延长约 4 个中文字符的宽度，在 ECharts 中约等于 8 根 K 线的距离）
+                const extendedEndIdx = Math.min(dates.length - 1, endIdx + 8);
+                const extendedEndX = dates[extendedEndIdx];
+
                 const isPrimary = rank === 0;
                 const baseColor = isBull ? '#26a69a' : '#ef5350';
                 const fillAlpha = isPrimary ? 0.18 : 0.08;
@@ -1202,15 +1205,19 @@
                 const entryLevel = isBull ? f.top : f.bottom;
                 const buffer = (f.top - f.bottom) * 0.2;
                 
+                // 核心修改点 2：主 FVG 的等待区延伸至图表最右侧，次级 FVG 的等待区延伸至 endX 加上约 8根K线长度
+                const waitAreaEndX = isPrimary ? rightEdgeX : extendedEndX;
+                
                 marks.markAreas.push([
                     { 
                         name: '等待回踩区', 
                         xAxis: startX, 
                         yAxis: entryLevel - buffer, 
                         itemStyle: { color: 'rgba(240,185,11,0.10)', borderColor: '#f0b90b', borderWidth: 1, borderType: 'dotted' },
-                        label: { show: true, position: 'insideRight', color: '#f0b90b', fontSize: 10, fontWeight: 'bold', formatter: `等待区` } 
+                        // 核心修改点 3：非主 FVG 的等待区汉字变小并靠左，避免溢出
+                        label: { show: true, position: 'insideRight', color: '#f0b90b', fontSize: isPrimary ? 10 : 9, fontWeight: isPrimary ? 'bold' : 'normal', formatter: `等待区` } 
                     },
-                    { xAxis: rightEdgeX, yAxis: entryLevel + buffer }
+                    { xAxis: waitAreaEndX, yAxis: entryLevel + buffer }
                 ]);
             });
         }
