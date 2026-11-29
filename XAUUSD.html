@@ -1244,19 +1244,18 @@
         if (structState.fvg && structResult.fvgs.length) {
             structResult.fvgs.forEach((f, rank) => {
                 const isBull = f.type === 'bull';
-                const startX = dates[f.startIndex] || dates[0];
-                const endIdx = Math.min(klines.length - 1, f.startIndex + 9);
-                const endX = dates[endIdx] || dates[dates.length - 1];
-                const rightEdgeX = dates[dates.length - 1];
-                const extendedEndIdx = Math.min(dates.length - 1, endIdx + 8);
-                const extendedEndX = dates[extendedEndIdx] || rightEdgeX;
-
                 const isPrimary = rank === 0;
                 const baseColor = isBull ? '#26a69a' : '#ef5350';
                 const fillAlpha = isPrimary ? 0.18 : 0.08;
                 const fillColor = isBull ? `rgba(38,166,154,${fillAlpha})` : `rgba(239,83,80,${fillAlpha})`;
 
-                // 调整 FVG 的上下边缘位置，使其更紧凑
+                // 核心修复：精确映射到产生该缺口的K线索引
+                const startX = dates[f.startIndex] || dates[0];
+                // 缺口通常会在后续 3-5 根 K 线内被测试，延伸的长度要贴合实际的K线
+                const endIdx = Math.min(dates.length - 1, f.startIndex + 5); 
+                const endX = dates[endIdx] || dates[dates.length - 1];
+
+                // 绘制 FVG 阴影区：紧贴产生缺口的那几根K线
                 marks.markAreas.push([
                     {
                         name: `${isBull ? '看涨' : '看跌'} FVG #${rank + 1}`,
@@ -1269,8 +1268,11 @@
 
                 const entryLevel = isBull ? f.top : f.bottom;
                 const buffer = (f.top - f.bottom) * 0.2; // 略微收窄等待区
-                const waitAreaEndX = isPrimary ? rightEdgeX : extendedEndX;
                 
+                // 核心修复：等待区的结束点也精确对齐到右侧的K线，避免悬空
+                const waitAreaEndX = dates[Math.min(dates.length - 1, f.startIndex + 5)] || dates[dates.length - 1];
+
+                // 绘制等待回踩区
                 marks.markAreas.push([
                     { 
                         name: '等待回踩区', 
@@ -1289,7 +1291,6 @@
             const isBull = m.type === 'bull';
             const color = m.kind === 'CHoCH' ? '#ff9800' : '#2962ff';
             
-            // 修改 MSB 线，使用固定的 padding 来调整标签位置避免重叠
             marks.markLines.push({
                 name: 'MSB',
                 xAxis: dates[m.index] || dates[0], 
@@ -1407,7 +1408,6 @@
         const realLen = rawKlines.length;
         const totalLen = dates.length;
 
-        // 【关键修改】强制初始化视距为 70 根
         if (!isUserZoomed) {
             const visible = Math.min(DEFAULT_VISIBLE_BARS, realLen);
             userZoomStartIdx = Math.max(0, realLen - visible);
@@ -1685,7 +1685,7 @@
         span.classList.add('active');
         currentInterval = span.dataset.interval;
         chartInitialized = false;
-        isUserZoomed = false; // 【关键修改】切换周期时重置缩放，强制使用默认的 70 根
+        isUserZoomed = false; 
         cachedClosesRef = null;
         loadRealData(currentInterval);
     });
