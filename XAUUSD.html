@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -588,7 +587,7 @@
     }
 
     function getLatestSupportResistance(klines) {
-        if (!klines || klines.length < 5) return { support: null, resistance: null };
+        if (!klines || klines.length < 5) return { supports: [], resistances: [] };
         
         const lookback = 2; 
         const scanCount = 70; 
@@ -626,35 +625,31 @@
         const lowClusters = clusterLevels(recentLows);
         const latestPrice = klines[klines.length - 1].c;
 
-        let resistance = null, maxResScore = -1;
-        highClusters.forEach(c => {
-            if (c.price > latestPrice) {
-                const score = c.count * 100 + c.lastIndex; 
-                if (score > maxResScore) { maxResScore = score; resistance = c; }
-            }
-        });
+        // 收集上方最近两根阻力
+        const resistances = highClusters
+            .filter(c => c.price > latestPrice)
+            .sort((a, b) => a.price - b.price) // 从近到远
+            .slice(0, 2)
+            .map(c => ({ price: c.price, index: c.lastIndex, strength: c.count }));
 
-        let support = null, maxSupScore = -1;
-        lowClusters.forEach(c => {
-            if (c.price < latestPrice) {
-                const score = c.count * 100 + c.lastIndex;
-                if (score > maxSupScore) { maxSupScore = score; support = c; }
-            }
-        });
+        // 收集下方最近两根支撑
+        const supports = lowClusters
+            .filter(c => c.price < latestPrice)
+            .sort((a, b) => b.price - a.price) // 从近到远
+            .slice(0, 2)
+            .map(c => ({ price: c.price, index: c.lastIndex, strength: c.count }));
 
-        if (!resistance && recentHighs.length > 0) {
+        // 兜底：如果没找到，用最近的高点/低点填补
+        if (resistances.length === 0 && recentHighs.length > 0) {
             const maxH = recentHighs.reduce((prev, curr) => (curr.price > prev.price) ? curr : prev);
-            resistance = { price: maxH.price, lastIndex: maxH.index, count: 1 };
+            resistances.push({ price: maxH.price, index: maxH.index, strength: 1 });
         }
-        if (!support && recentLows.length > 0) {
+        if (supports.length === 0 && recentLows.length > 0) {
             const minL = recentLows.reduce((prev, curr) => (curr.price < prev.price) ? curr : prev);
-            support = { price: minL.price, lastIndex: minL.index, count: 1 };
+            supports.push({ price: minL.price, index: minL.index, strength: 1 });
         }
 
-        return { 
-            support: support ? { price: support.price, index: support.lastIndex, strength: support.count } : null,
-            resistance: resistance ? { price: resistance.price, index: resistance.lastIndex, strength: resistance.count } : null
-        };
+        return { supports, resistances };
     }
 
     function detectMSB(klines) {
@@ -795,7 +790,7 @@
 
     function runStructAnalysis() {
         if (!rawKlines.length) {
-            structResult = { fvg: null, fvgs: [], msb: null, plan: null, support: null, resistance: null };
+            structResult = { fvg: null, fvgs: [], msb: null, plan: null, supports: [], resistances: [] };
             updateRRPanel();
             updateOrderDataPanel();
             updateGuidePanel();
@@ -805,9 +800,9 @@
         const fvg = fvgs[0] || null;
         const msb = detectMSB(rawKlines);
         const plan = buildPlan(rawKlines, fvg, msb);
-        const { support, resistance } = getLatestSupportResistance(rawKlines);
+        const { supports, resistances } = getLatestSupportResistance(rawKlines);
         
-        structResult = { fvg, fvgs, msb, plan, support, resistance };
+        structResult = { fvg, fvgs, msb, plan, supports, resistances };
         updateRRPanel();
         updateOrderDataPanel();
         updateGuidePanel();
@@ -1102,7 +1097,7 @@
     async function loadRealData(interval) {
         try {
             rawKlines = [];
-            structResult = { fvg: null, fvgs: [], msb: null, plan: null, support: null, resistance: null };
+            structResult = { fvg: null, fvgs: [], msb: null, plan: null, supports: [], resistances: [] };
             cachedClosesRef = null;
             cachedIndicators = {};
             updateRRPanel();
@@ -1206,39 +1201,39 @@
             return Math.min(maxExtend, Math.max(baseExtend, Math.floor(len)));
         }
 
-        if (structResult.support) {
-            const s = structResult.support;
+        // 输出多根支撑阻力线
+        const supports = structResult.supports || [];
+        const resistances = structResult.resistances || [];
+
+        supports.forEach((s, i) => {
             const startX = dates[s.index] || dates[0];
-            
             marks.markLines.push({
-                name: '支撑结构',
+                name: `支撑${i+1}`,
                 xAxis: startX, 
                 yAxis: s.price,
-                lineStyle: { color: '#0ecb81', type: 'solid', width: 0.5},
+                lineStyle: { color: '#0ecb81', type: 'solid', width: i === 0 ? 1.5 : 1, opacity: i === 0 ? 1 : 0.6},
                 label: { 
                     show: true, position: 'end', color: '#fff', backgroundColor: '#0ecb81', 
                     padding: [3, 6], borderRadius: 2, fontSize: 10, fontWeight: 'bold', 
-                    formatter: `支撑 ${s.price.toFixed(1)} (${s.strength}次)` 
+                    formatter: `支撑${i+1} ${s.price.toFixed(1)} (${s.strength}次)` 
                 }
             });
-        }
+        });
 
-        if (structResult.resistance) {
-            const r = structResult.resistance;
+        resistances.forEach((r, i) => {
             const startX = dates[r.index] || dates[0];
-
             marks.markLines.push({
-                name: '阻力结构',
+                name: `阻力${i+1}`,
                 xAxis: startX,
                 yAxis: r.price,
-                lineStyle: { color: '#f6465d', type: 'solid', width: 0.5},
+                lineStyle: { color: '#f6465d', type: 'solid', width: i === 0 ? 1.5 : 1, opacity: i === 0 ? 1 : 0.6},
                 label: { 
                     show: true, position: 'end', color: '#fff', backgroundColor: '#f6465d', 
                     padding: [3, 6], borderRadius: 2, fontSize: 10, fontWeight: 'bold', 
-                    formatter: `阻力 ${r.price.toFixed(1)} (${r.strength}次)` 
+                    formatter: `阻力${i+1} ${r.price.toFixed(1)} (${r.strength}次)` 
                 }
             });
-        }
+        });
 
         if (!p) return marks;
 
@@ -1250,37 +1245,54 @@
                 const fillAlpha = isPrimary ? 0.18 : 0.08;
                 const fillColor = isBull ? `rgba(38,166,154,${fillAlpha})` : `rgba(239,83,80,${fillAlpha})`;
 
-                // 核心修复：精确映射到产生该缺口的K线索引
-                const startX = dates[f.startIndex] || dates[0];
-                // 缺口通常会在后续 3-5 根 K 线内被测试，延伸的长度要贴合实际的K线
+                // 1. 往前延伸一点，保证文字有足够空间容纳，不溢出
+                const startIdx = Math.max(0, f.startIndex - 1);
+                const startX = dates[startIdx] || dates[0];
+                
+                // 2. 向右延伸 5 根 K 线，方便观察缺口测试情况
                 const endIdx = Math.min(dates.length - 1, f.startIndex + 5); 
                 const endX = dates[endIdx] || dates[dates.length - 1];
 
-                // 绘制 FVG 阴影区：紧贴产生缺口的那几根K线
+                // 3. 标记文字对齐右侧，确保不超过右侧边线
                 marks.markAreas.push([
                     {
                         name: `${isBull ? '看涨' : '看跌'} FVG #${rank + 1}`,
                         xAxis: startX, yAxis: f.bottom,
                         itemStyle: { color: fillColor, borderColor: baseColor, borderWidth: isPrimary ? 1.5 : 1, borderType: 'dashed', opacity: isPrimary ? 1 : 0.7 },
-                        label: { show: true, position: 'insideRight', color: baseColor, fontSize: isPrimary ? 10 : 9, fontWeight: isPrimary ? 'bold' : 'normal', formatter: `${isPrimary ? '★ ' : ''}FVG${rank + 1} ${f.bottom.toFixed(1)}~${f.top.toFixed(1)}` }
+                        label: { 
+                            show: true, 
+                            position: 'insideRight', 
+                            align: 'right',
+                            color: baseColor, 
+                            fontSize: isPrimary ? 10 : 9, 
+                            fontWeight: isPrimary ? 'bold' : 'normal', 
+                            formatter: `${isPrimary ? '★ ' : ''}FVG${rank + 1} ${f.bottom.toFixed(1)}~${f.top.toFixed(1)}` 
+                        }
                     },
                     { xAxis: endX, yAxis: f.top }
                 ]);
 
                 const entryLevel = isBull ? f.top : f.bottom;
-                const buffer = (f.top - f.bottom) * 0.2; // 略微收窄等待区
-                
-                // 核心修复：等待区的结束点也精确对齐到右侧的K线，避免悬空
+                const buffer = (f.top - f.bottom) * 0.3; // 稍微加高等待区
+
+                // 等待区终点对齐
                 const waitAreaEndX = dates[Math.min(dates.length - 1, f.startIndex + 5)] || dates[dates.length - 1];
 
-                // 绘制等待回踩区
                 marks.markAreas.push([
                     { 
                         name: '等待回踩区', 
                         xAxis: startX, 
                         yAxis: entryLevel - buffer, 
                         itemStyle: { color: 'rgba(240,185,11,0.10)', borderColor: '#f0b90b', borderWidth: 1, borderType: 'dotted' },
-                        label: { show: true, position: 'insideRight', color: '#f0b90b', fontSize: isPrimary ? 10 : 9, fontWeight: isPrimary ? 'bold' : 'normal', formatter: `等待区` } 
+                        label: { 
+                            show: true, 
+                            position: 'insideRight',
+                            align: 'right',
+                            color: '#f0b90b', 
+                            fontSize: isPrimary ? 10 : 9, 
+                            fontWeight: isPrimary ? 'bold' : 'normal', 
+                            formatter: `等待区` 
+                        } 
                     },
                     { xAxis: waitAreaEndX, yAxis: entryLevel + buffer }
                 ]);
