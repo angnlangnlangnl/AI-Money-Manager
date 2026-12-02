@@ -150,9 +150,34 @@
         .drawer-actions button { flex: 1; padding: 8px 0; border-radius: 4px; font-size: 13px; font-weight: bold; color: #fff; cursor: pointer; border: none; }
         .drawer-actions .buy-btn { background: #0ecb81; }
         .drawer-actions .sell-btn { background: #f6465d; }
+
+        /* 我的模拟交易 */
+        .my-trade-panel { padding: 10px; background: #181a20; border-top: 1px solid #2b3139; flex-shrink: 0; }
+        .my-trade-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .my-trade-title { font-size: 12px; font-weight: bold; color: #f0b90b; }
+        .my-trade-reset { background: none; border: none; color: #848e9c; font-size: 11px; cursor: pointer; padding: 0; }
+        .my-trade-reset:hover { color: #eaecef; }
+        .my-trade-grid { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+        .my-trade-grid > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .my-trade-grid span { font-size: 10px; color: #848e9c; white-space: nowrap; }
+        .my-trade-grid b { font-size: 13px; color: #eaecef; font-family: monospace; font-weight: bold; white-space: nowrap; }
+        .my-pnl-note { font-size: 9px; color: #f0b90b; opacity: 0.85; margin: -4px 0 6px; }
+        .my-pos-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #1e2329; border-radius: 4px; font-size: 11px; }
+        #myPosText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #848e9c; }
+        #myFloatPnl { font-family: monospace; color: #848e9c; white-space: nowrap; }
+        .my-sltp-row { display: none; justify-content: space-between; gap: 6px; padding: 4px 8px 0; font-size: 10px; color: #848e9c; }
+        .my-sltp-row span { font-family: monospace; white-space: nowrap; }
+        .my-leverage-row { display: none; justify-content: space-between; gap: 6px; padding: 4px 8px 0; font-size: 10px; color: #848e9c; }
+        .my-leverage-row span { font-family: monospace; white-space: nowrap; }
+        .my-roi-row { display: none; justify-content: space-between; gap: 6px; padding: 4px 8px 0; font-size: 10px; color: #848e9c; }
+        .my-roi-row span { font-family: monospace; white-space: nowrap; }
+        .trade-hint { font-size: 10px; color: #848e9c; margin: -2px 0 8px 80px; line-height: 1.4; }
+        .my-close-btn { background: #f6465d; color: #fff; border: none; border-radius: 3px; padding: 5px 10px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .my-close-btn:disabled { background: #2b3139; color: #5e6673; cursor: not-allowed; }
+        .my-close-btn:not(:disabled):hover { background: #d93a4f; }
         .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; display: none; justify-content: center; align-items: center; }
         .modal-overlay.show { display: flex; }
-        .modal-content { background: #1e2329; border-radius: 8px; width: 90%; max-width: 350px; padding: 15px; border: 1px solid #2b3139; }
+        .modal-content { background: #1e2329; border-radius: 8px; width: 90%; max-width: 350px; padding: 15px; border: 1px solid #2b3139; max-height: 90vh; overflow-y: auto; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .modal-title { font-size: 16px; font-weight: bold; color: #fff; }
         .modal-close { cursor: pointer; color: #848e9c; font-size: 18px; }
@@ -302,6 +327,7 @@
                     <span class="struct-toggle active" id="toggleFVG">FVG 缺口</span>
                     <span class="struct-toggle active" id="toggleMSB">MSB 结构</span>
                     <span class="struct-toggle active" id="togglePlan">交易计划</span>
+                    <span class="struct-toggle active" id="toggleTrend">趋势线</span>
                 </div>
             </div>
         </div>
@@ -321,6 +347,35 @@
                         <div class="order-data-content" id="orderDataContent">加载中...</div>
                     </div>
                 </div>
+                <div class="my-trade-panel" id="myTradePanel">
+                    <div class="my-trade-head">
+                        <span class="my-trade-title">📒 我的模拟交易</span>
+                        <button class="my-trade-reset" onclick="resetTradeStats()" title="清空统计与持仓">重置</button>
+                    </div>
+                    <div class="my-trade-grid">
+                        <div><span>下单次数</span><b id="myOrderCount" title="开仓成交次数">0</b></div>
+                        <div><span>胜率</span><b id="myWinRate" title="已平仓交易的胜率">--</b></div>
+                        <div><span>累计利润</span><b id="myProfit" title="已平仓累计盈亏（USD，1手=100盎司）">0.00</b></div>
+                    </div>
+                    <div class="my-pnl-note">保证金按 Bitget 阶梯 · 盈亏按名义仓位</div>
+                    <div class="my-pos-row">
+                        <span id="myPosText">当前无持仓</span>
+                        <span id="myFloatPnl" title="浮动盈亏（USD）"></span>
+                        <button id="myCloseBtn" class="my-close-btn" onclick="closePosition()" disabled>平仓</button>
+                    </div>
+                    <div class="my-sltp-row" id="mySlTpRow">
+                        <span id="mySlText">止损 --</span>
+                        <span id="myTpText">止盈 --</span>
+                    </div>
+                    <div class="my-leverage-row" id="myLeverageRow">
+                        <span id="myLeverageText">账户杠杆 --</span>
+                        <span id="myMarginText">保证金 --</span>
+                    </div>
+                    <div class="my-roi-row" id="myRoiRow">
+                        <span id="myEffectiveLevText">实际杠杆 --</span>
+                        <span id="myRoeText">ROE --</span>
+                    </div>
+                </div>
                 <div class="drawer-actions">
                     <button class="buy-btn" onclick="openTradeModal('buy')">买入/做多</button>
                     <button class="sell-btn" onclick="openTradeModal('sell')">卖出/做空</button>
@@ -336,6 +391,19 @@
             <div class="trade-row"><label>订单类型</label><select id="tradeOrderType"><option value="market">市价单</option><option value="limit">限价单</option></select></div>
             <div class="trade-row" id="tradePriceRow" style="display:none;"><label>价格</label><input type="number" id="tradePrice" placeholder="限价 (美元)" step="0.01"></div>
             <div class="trade-row"><label>手数</label><input type="number" id="tradeAmount" placeholder="最小 0.01 手" step="0.01" min="0.01"></div>
+            <div class="trade-row"><label>杠杆</label><select id="tradeLeverage">
+                <option value="100">100x</option>
+                <option value="200">200x</option>
+                <option value="500">500x</option>
+                <option value="1000">1000x</option>
+                <option value="2000" selected>2000x（默认）</option>
+            </select></div>
+            <div class="trade-hint" id="tradeMarginPreview" title="Bitget XAUUSD 常规时段阶梯：≤100k 2000x；≤10M 500x；≤20M 100x；≤40M 10x；≤100M 5x；超过100M 2x">预计保证金：--</div>
+            <div class="trade-hint" id="tradeRiskWarning" style="color:#f6465d;display:none;"></div>
+            <div class="trade-row"><label>止损价</label><input type="number" id="tradeSL" placeholder="留空自动 5 点止损" step="0.01" min="0"></div>
+            <div class="trade-row"><label>止盈价</label><input type="number" id="tradeTP" placeholder="可选，留空不设" step="0.01" min="0"></div>
+            <div class="trade-hint">止损留空：自动按入场价 ±5 个点设置</div>
+            <div class="trade-hint" style="color:#f0b90b;">2000x 仅适用于名义敞口 ≤ $100,000（常规时段）；超出按 Bitget 阶梯保证金。盈亏按手数计算，不模拟强平</div>
             <div style="display:flex;gap:10px;margin-top:15px;">
                 <button class="sell-btn" onclick="closeTradeModal()" style="background:#2a2a3a;flex:1;padding:8px 0;border-radius:4px;color:#fff;border:none;">取消</button>
                 <button class="buy-btn" onclick="confirmTrade()" style="background:#f0b90b;color:#181a20;flex:1;padding:8px 0;border-radius:4px;border:none;font-weight:bold;">确认下单</button>
@@ -368,9 +436,10 @@
 
     let dailyStats = { open: 0, high: 0, low: 0, prevClose: 0, timestamp: 0 };
 
-    const structState = { fvg: true, msb: true, plan: true };
+    const structState = { fvg: true, msb: true, plan: true, trend: true };
     const PLAN_CONFIG = { buffer: 5, minRR: 2.0, msbLookback: 20, fvgScanBack: 60, swingLookback: 2, atrPeriod: 14, atrMultiplier: 1.5 };
-    let structResult = { fvg: null, fvgs: [], msb: null, plan: null, support: null, resistance: null };
+    let structResult = { fvg: null, fvgs: [], msb: null, plan: null, supports: [], resistances: [] };
+    let statsResult = { total: 0, hits: 0, points: 0 }; // 新增：历史统计数据
 
     let tickBufferPrice = null;
     let tickBufferTs = null;
@@ -788,6 +857,65 @@
         };
     }
 
+    // 【新增】历史复盘统计函数
+    function runBacktest() {
+        statsResult = { total: 0, hits: 0, points: 0 };
+        if (rawKlines.length < 50) return;
+
+        // 遍历历史数据寻找入场点
+        for (let i = 30; i < rawKlines.length; i++) {
+            const currentSlice = rawKlines.slice(0, i);
+            const fvgs = detectFVGs(currentSlice);
+            if (!fvgs.length) continue;
+            const fvg = fvgs[0];
+            
+            const latestKline = currentSlice[currentSlice.length - 1];
+            const lastClose = latestKline.c;
+            
+            // 模拟触发了回踩状态 (ready)
+            let isTriggered = false;
+            let isBull = false;
+            let entry, sl, tp;
+
+            // 简化的入场逻辑检测
+            if (fvg.type === 'bull') {
+                entry = fvg.top;
+                sl = fvg.bottom - PLAN_CONFIG.buffer;
+                tp = entry + (entry - sl) * PLAN_CONFIG.minRR;
+                if (lastClose <= entry && lastClose > sl) isTriggered = true;
+                isBull = true;
+            } else {
+                entry = fvg.bottom;
+                sl = fvg.top + PLAN_CONFIG.buffer;
+                tp = entry - (sl - entry) * PLAN_CONFIG.minRR;
+                if (lastClose >= entry && lastClose < sl) isTriggered = true;
+                isBull = false;
+            }
+
+            if (!isTriggered) continue;
+
+            // 验证胜率和利润
+            statsResult.total++;
+            let isWin = false;
+            // 向后看 20 根 K 线，判断是先止盈还是先止损
+            for (let j = i + 1; j < Math.min(i + 21, rawKlines.length); j++) {
+                const k = rawKlines[j];
+                if (isBull) {
+                    if (k.l <= sl) break; // 先打止损
+                    if (k.h >= tp) { isWin = true; break; } // 先止盈
+                } else {
+                    if (k.h >= sl) break;
+                    if (k.l <= tp) { isWin = true; break; }
+                }
+            }
+            
+            if (isWin) {
+                statsResult.hits++;
+                statsResult.points += Math.abs(tp - entry);
+            }
+        }
+    }
+
     function runStructAnalysis() {
         if (!rawKlines.length) {
             structResult = { fvg: null, fvgs: [], msb: null, plan: null, supports: [], resistances: [] };
@@ -803,6 +931,10 @@
         const { supports, resistances } = getLatestSupportResistance(rawKlines);
         
         structResult = { fvg, fvgs, msb, plan, supports, resistances };
+        
+        // 计算统计数据
+        runBacktest();
+
         updateRRPanel();
         updateOrderDataPanel();
         updateGuidePanel();
@@ -924,8 +1056,26 @@
                 </div>`).join('')
             : `<div style="padding:6px 8px;color:#888;">未发现有效缺口</div>`;
 
+        // 统计信息 HTML
+        const winRate = statsResult.total > 0 ? ((statsResult.hits / statsResult.total) * 100).toFixed(1) : '0.0';
+        const statsHtml = `
+            <div style="background:#1e2329;border:1px solid #f0b90b;padding:10px;border-radius:6px;margin-bottom:10px;">
+                <div style="font-size:12px;font-weight:bold;color:#f0b90b;margin-bottom:6px;">📊 历史信号复盘统计</div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                    <span style="color:#848e9c;">触发次数:</span><b style="color:#fff;">${statsResult.total} 次</b>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                    <span style="color:#848e9c;">胜率 (准了多少次):</span><b style="color:${winRate >= 50 ? '#0ecb81' : '#f6465d'};">${winRate}% (${statsResult.hits}胜)</b>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                    <span style="color:#848e9c;">累计利润:</span><b style="color:#0ecb81;">+${statsResult.points.toFixed(2)} 点</b>
+                </div>
+            </div>
+        `;
+
         el.innerHTML = `
             ${actionHtml}
+            ${statsHtml}
             <div style="${rowStyle}"><span style="color:#848e9c;">计划方向</span><b style="color:${p.type==='bull'?'#0ecb81':'#f6465d'};">${p.type==='bull'?'做多 (Long)':'做空 (Short)'}</b></div>
             <div style="${rowStyle}"><span style="color:#848e9c;">入场 (Entry)</span><b style="color:#f0b90b;">${p.entry.toFixed(2)}</b></div>
             <div style="${rowStyle}"><span style="color:#848e9c;">止损 (SL)</span><b style="color:#f6465d;">${p.sl.toFixed(2)} (${p.type==='bull'?'-':'+'}${p.risk.toFixed(1)})</b></div>
@@ -1055,6 +1205,7 @@
         
         const changeHtml = `<span class="${change >= 0 ? 'green' : 'red'}">${change >= 0 ? '+' : ''}${change.toFixed(2)}%</span>`;
         document.getElementById('cn-price').innerHTML = `$${formatNum(close)} ${changeHtml}`;
+        updateMyTradeUI();
     }
 
     function estimateTickVolume(prevPrice, price) {
@@ -1149,6 +1300,8 @@
                 tickBufferPrice = price;
                 tickBufferTs = tickTimestamp;
 
+                checkPositionTriggers(price);
+
                 const now = Date.now();
                 if (now - lastRenderTime >= RENDER_THROTTLE_MS) {
                     lastRenderTime = now;
@@ -1189,6 +1342,133 @@
         return cachedIndicators;
     }
 
+    // 自动趋势线：近 120 根内的摆动点两两连线，要求多次触碰且收盘不破线
+    function buildTrendlineMarks(dates) {
+        const result = { lines: [], points: [], bounds: null };
+        if (!rawKlines || rawKlines.length < 40 || !dates || !dates.length) return result;
+
+        const n = rawKlines.length;
+        const atrArr = Indicators.ATR(rawKlines, 14);
+        const atr = atrArr[n - 1] || 0;
+        if (!(atr > 0)) return result;
+
+        const swings = findSwingPoints(rawKlines, 3);
+        const minIdx = Math.max(0, n - 120);
+        const highs = swings.highs.filter(s => s.index >= minIdx).slice(-6);
+        const lows = swings.lows.filter(s => s.index >= minIdx).slice(-6);
+        const endIdx = Math.min(dates.length - 1, n - 1 + 5);
+        const breakTol = atr * 0.25;
+        const touchTol = atr * 0.35;
+
+        function pick(points, kind) {
+            let best = null;
+            for (let i = 0; i < points.length; i++) {
+                for (let j = i + 1; j < points.length; j++) {
+                    const a = points[i], b = points[j];
+                    const span = b.index - a.index;
+                    if (span < 5) continue;
+
+                    const slope = (b.price - a.price) / span;
+                    const slopeAtr = Math.abs(slope) / atr;
+                    // 太接近水平的交给已有支撑阻力线；太陡的趋势线不可靠
+                    if (slopeAtr < 0.015 || slopeAtr > 0.8) continue;
+
+                    // 趋势线在当前价附近才有参考意义；太远的旧线会把 Y 轴拉爆
+                    const lastClose = rawKlines[n - 1].c;
+                    const yNow = a.price + slope * (n - 1 - a.index);
+                    const maxDistance = Math.min(atr * 5, lastClose * 0.03);
+                    if (Math.abs(yNow - lastClose) > maxDistance) continue;
+
+                    let valid = true;
+                    for (let k = a.index; k < n; k++) {
+                        const line = a.price + slope * (k - a.index);
+                        const close = rawKlines[k].c;
+                        if (kind === 'resistance' ? close > line + breakTol : close < line - breakTol) {
+                            valid = false;
+                            break;
+                        }
+                    }
+                    if (!valid) continue;
+
+                    let touches = 0;
+                    for (const s of points) {
+                        const line = a.price + slope * (s.index - a.index);
+                        if (Math.abs(s.price - line) <= touchTol) touches++;
+                    }
+                    if (touches < 2) continue;
+
+                    const score = touches * 10 + span / 5 + b.index / 50;
+                    if (!best || score > best.score) best = { a, b, slope, touches, score };
+                }
+            }
+            return best;
+        }
+
+        function add(best, kind) {
+            const color = kind === 'resistance' ? '#f6465d' : '#0ecb81';
+            const text = kind === 'resistance' ? '压力趋势线' : '支撑趋势线';
+            const startX = dates[best.a.index];
+            const midX = dates[best.b.index];
+            const endX = dates[endIdx];
+            if (!startX || !midX || !endX) return;
+
+            const yEnd = best.a.price + best.slope * (endIdx - best.a.index);
+            const solid = { color, type: 'solid', width: 1.6, opacity: 0.95 };
+            const dashed = { color, type: 'dashed', width: 1.2, opacity: 0.85 };
+
+            // 两个锚点之间用实线，锚点之后向右用虚线延伸
+            result.lines.push([
+                { coord: [startX, best.a.price], lineStyle: solid },
+                { coord: [midX, best.b.price], lineStyle: solid }
+            ]);
+            if (endIdx > best.b.index) {
+                result.lines.push([
+                    { coord: [midX, best.b.price], lineStyle: dashed },
+                    {
+                        coord: [endX, yEnd], lineStyle: dashed,
+                        label: {
+                            show: true,
+                            position: kind === 'resistance' ? 'insideEndTop' : 'insideEndBottom',
+                            color: '#fff', backgroundColor: color,
+                            padding: [2, 4], borderRadius: 2,
+                            fontSize: 9, fontWeight: 'bold', formatter: text
+                        }
+                    }
+                ]);
+            }
+
+            result.points.push(
+                { coord: [startX, best.a.price], symbol: 'circle', symbolSize: 4, itemStyle: { color, opacity: 0.9 }, label: { show: false } },
+                { coord: [midX, best.b.price], symbol: 'circle', symbolSize: 4, itemStyle: { color, opacity: 0.9 }, label: { show: false } }
+            );
+
+            const ys = [best.a.price, best.b.price, yEnd];
+            const lo = Math.min(...ys);
+            const hi = Math.max(...ys);
+            result.bounds = result.bounds
+                ? { minY: Math.min(result.bounds.minY, lo), maxY: Math.max(result.bounds.maxY, hi) }
+                : { minY: lo, maxY: hi };
+        }
+
+        const resistance = pick(highs, 'resistance');
+        const support = pick(lows, 'support');
+        if (resistance && support) {
+            // 同向才画成通道；一升一降只保留分数更高的一条，避免交叉杂乱
+            if (Math.sign(resistance.slope) === Math.sign(support.slope)) {
+                add(resistance, 'resistance');
+                add(support, 'support');
+            } else {
+                const best = resistance.score >= support.score ? resistance : support;
+                add(best, best === resistance ? 'resistance' : 'support');
+            }
+        } else if (resistance) {
+            add(resistance, 'resistance');
+        } else if (support) {
+            add(support, 'support');
+        }
+        return result;
+    }
+
     function buildStructMarks(klines, dates) {
         const marks = { markAreas: [], markLines: [], markPoints: [] };
         const p = structResult.plan;
@@ -1211,7 +1491,7 @@
                 name: `支撑${i+1}`,
                 xAxis: startX, 
                 yAxis: s.price,
-                lineStyle: { color: '#0ecb81', type: 'solid', width: i === 0 ? 0.5 : 1, opacity: i === 0 ? 1 : 0.6},
+                lineStyle: { color: '#0ecb81', type: 'solid', width: i === 0 ? 1.5 : 1, opacity: i === 0 ? 1 : 0.6},
                 label: { 
                     show: true, position: 'end', color: '#fff', backgroundColor: '#0ecb81', 
                     padding: [3, 6], borderRadius: 2, fontSize: 10, fontWeight: 'bold', 
@@ -1226,7 +1506,7 @@
                 name: `阻力${i+1}`,
                 xAxis: startX,
                 yAxis: r.price,
-                lineStyle: { color: '#f6465d', type: 'solid', width: i === 0 ? 0.5 : 1, opacity: i === 0 ? 1 : 0.6},
+                lineStyle: { color: '#f6465d', type: 'solid', width: i === 0 ? 1.5 : 1, opacity: i === 0 ? 1 : 0.6},
                 label: { 
                     show: true, position: 'end', color: '#fff', backgroundColor: '#f6465d', 
                     padding: [3, 6], borderRadius: 2, fontSize: 10, fontWeight: 'bold', 
@@ -1234,6 +1514,14 @@
                 }
             });
         });
+
+        structResult.trendlineBounds = null;
+        if (structState.trend) {
+            const trend = buildTrendlineMarks(dates);
+            marks.markLines.push(...trend.lines);
+            marks.markPoints.push(...trend.points);
+            structResult.trendlineBounds = trend.bounds;
+        }
 
         if (!p) return marks;
 
@@ -1245,15 +1533,12 @@
                 const fillAlpha = isPrimary ? 0.18 : 0.08;
                 const fillColor = isBull ? `rgba(38,166,154,${fillAlpha})` : `rgba(239,83,80,${fillAlpha})`;
 
-                // 1. 往前延伸一点，保证文字有足够空间容纳，不溢出
                 const startIdx = Math.max(0, f.startIndex - 1);
                 const startX = dates[startIdx] || dates[0];
                 
-                // 2. 向右延伸 5 根 K 线，方便观察缺口测试情况
                 const endIdx = Math.min(dates.length - 1, f.startIndex + 5); 
                 const endX = dates[endIdx] || dates[dates.length - 1];
 
-                // 3. 标记文字对齐右侧，确保不超过右侧边线
                 marks.markAreas.push([
                     {
                         name: `${isBull ? '看涨' : '看跌'} FVG #${rank + 1}`,
@@ -1266,16 +1551,15 @@
                             color: baseColor, 
                             fontSize: isPrimary ? 10 : 9, 
                             fontWeight: isPrimary ? 'bold' : 'normal', 
-                            formatter: `${isPrimary ? '★ ' : ''}FVG${rank + 1} ${f.bottom.toFixed(1)}~${f.top.toFixed(1)}` 
+                            formatter: `${isPrimary ? '★ ' : ''}FVG${rank + 1} ${f.bottom.toFixed(1)}~${f.top.toFixed(1)} ①②③`
                         }
                     },
                     { xAxis: endX, yAxis: f.top }
                 ]);
 
                 const entryLevel = isBull ? f.top : f.bottom;
-                const buffer = (f.top - f.bottom) * 0.3; // 稍微加高等待区
+                const buffer = (f.top - f.bottom) * 0.3;
 
-                // 等待区终点对齐
                 const waitAreaEndX = dates[Math.min(dates.length - 1, f.startIndex + 5)] || dates[dates.length - 1];
 
                 marks.markAreas.push([
@@ -1296,6 +1580,66 @@
                     },
                     { xAxis: waitAreaEndX, yAxis: entryLevel + buffer }
                 ]);
+
+                // FVG 上下沿参考线：延伸到最新K线，副缺口弱化
+                const refEndX = dates[dates.length - 1] || endX;
+                const edgeStyle = {
+                    color: baseColor, type: 'dashed',
+                    width: isPrimary ? 1.2 : 1, opacity: isPrimary ? 0.9 : 0.25
+                };
+                // 入场线通常就落在缺口边缘，重合时让计划标签显示，避免两个价签叠在一起
+                const planEntry = p.valid ? p.entry : null;
+                const edgeLabel = (text, pos, hidden) => (isPrimary && !hidden) ? {
+                    show: true, position: pos, color: '#fff', backgroundColor: baseColor,
+                    padding: [2, 4], borderRadius: 2, fontSize: 9, fontWeight: 'bold', formatter: text
+                } : { show: false };
+                const topHidden = planEntry != null && Math.abs(f.top - planEntry) < 0.01;
+                const bottomHidden = planEntry != null && Math.abs(f.bottom - planEntry) < 0.01;
+
+                marks.markLines.push([
+                    { coord: [startX, f.top], lineStyle: edgeStyle, label: edgeLabel(`FVG上沿 ${f.top.toFixed(1)}`, 'insideEndTop', topHidden) },
+                    { coord: [refEndX, f.top], lineStyle: edgeStyle }
+                ]);
+                marks.markLines.push([
+                    { coord: [startX, f.bottom], lineStyle: edgeStyle, label: edgeLabel(`FVG下沿 ${f.bottom.toFixed(1)}`, 'insideEndBottom', bottomHidden) },
+                    { coord: [refEndX, f.bottom], lineStyle: edgeStyle }
+                ]);
+
+                if (isPrimary) {
+                    // 50% 均衡点（Consequent Encroachment）
+                    const ce = (f.top + f.bottom) / 2;
+                    const ceStyle = { color: '#f0b90b', type: 'dotted', width: 1, opacity: 0.9 };
+                    const ceHidden = planEntry != null && Math.abs(ce - planEntry) < 0.01;
+                    marks.markLines.push([
+                        { coord: [startX, ce], lineStyle: ceStyle, label: ceHidden ? { show: false } : { show: true, position: 'insideEndTop', color: '#f0b90b', fontSize: 9, fontWeight: 'bold', formatter: `CE ${ce.toFixed(1)}` } },
+                        { coord: [refEndX, ce], lineStyle: ceStyle }
+                    ]);
+                }
+
+                // 每个缺口的组成K线都标记 1/2/3；向蜡柱外侧偏移，避免遮挡
+                const c1 = klines[f.startIndex];
+                const c2 = klines[f.startIndex + 1];
+                const c3 = klines[f.index];
+                if (Array.isArray(c1) && Array.isArray(c2) && Array.isArray(c3) && c1[0] !== '-' && c2[0] !== '-' && c3[0] !== '-') {
+                    const badge = (idx, y, up, text) => ({
+                        coord: [dates[idx], y],
+                        symbol: 'circle',
+                        symbolSize: isPrimary ? 13 : 10,
+                        symbolOffset: [0, up ? -20 : 20],
+                        itemStyle: {
+                            color: baseColor, borderColor: '#181a20',
+                            borderWidth: isPrimary ? 1.5 : 1,
+                            opacity: isPrimary ? 1 : 0.8
+                        },
+                        label: {
+                            show: true, position: 'inside', color: '#fff',
+                            fontSize: isPrimary ? 9 : 8, fontWeight: 'bold', formatter: text
+                        }
+                    });
+                    marks.markPoints.push(badge(f.startIndex, isBull ? c1[3] : c1[2], isBull, '1'));
+                    marks.markPoints.push(badge(f.startIndex + 1, isBull ? c2[3] : c2[2], isBull, '2'));
+                    marks.markPoints.push(badge(f.index, isBull ? c3[3] : c3[2], isBull, '3'));
+                }
             });
         }
 
@@ -1393,6 +1737,10 @@
                 }
             }
         });
+        if (structResult && structResult.trendlineBounds) {
+            minLow = Math.min(minLow, structResult.trendlineBounds.minY);
+            maxHigh = Math.max(maxHigh, structResult.trendlineBounds.maxY);
+        }
         if (currentPrice) { 
             minLow = Math.min(minLow, currentPrice); 
             maxHigh = Math.max(maxHigh, currentPrice); 
@@ -1676,12 +2024,334 @@
             : '<div style="color:#888;padding:20px;text-align:center;">最新成交（演示占位）</div>';
         if (tab === 'depth') updateOrderDataPanel();
     }
+    // ==================== 手动模拟交易 ====================
+    const TRADE_STORE_KEY = 'xau_manual_trade_v3';
+    const TRADE_CONTRACT_SIZE = 100; // 1 手 = 100 盎司
+    const DEFAULT_SL_POINTS = 5; // 手动下单默认止损：5 个点（5.00 美元）
+    const DEFAULT_LEVERAGE = 2000; // 手动下单默认杠杆（账户杠杆）
+    // Bitget CFD XAUUSD 常规时段阶梯杠杆（按名义敞口分档累加）
+    const BITGET_XAUUSD_TIERS = [
+        { cap: 100000, leverage: 2000 },
+        { cap: 10000000, leverage: 500 },
+        { cap: 20000000, leverage: 100 },
+        { cap: 40000000, leverage: 10 },
+        { cap: 100000000, leverage: 5 },
+        { cap: Infinity, leverage: 2 }
+    ];
+    // 按 Bitget XAUUSD 阶梯计算占用保证金；账户杠杆只作为每档的上限
+    function calcBitgetMargin(price, lots, accountLeverage) {
+        const notional = price * lots * TRADE_CONTRACT_SIZE;
+        const accountLev = Math.min(2000, Math.max(1, Number(accountLeverage) || DEFAULT_LEVERAGE));
+        if (!(notional > 0)) {
+            return { margin: 0, notional: 0, effectiveLeverage: accountLev };
+        }
+        let lower = 0;
+        let margin = 0;
+        for (const tier of BITGET_XAUUSD_TIERS) {
+            if (notional <= lower) break;
+            const upper = Math.min(notional, tier.cap);
+            const portion = upper - lower;
+            if (portion > 0) margin += portion / Math.min(tier.leverage, accountLev);
+            lower = upper;
+        }
+        return {
+            margin: +margin.toFixed(2),
+            notional: +notional.toFixed(2),
+            effectiveLeverage: margin > 0 ? notional / margin : accountLev
+        };
+    }
+
+    let tradeStats = { orders: 0, closed: 0, wins: 0, profit: 0 };
+    let openPosition = null;
+    let currentTradeSide = 'long';
+
+    function loadTradeState() {
+        try {
+            let raw = localStorage.getItem(TRADE_STORE_KEY);
+            let fromLegacy = false;
+            if (!raw) {
+                raw = localStorage.getItem('xau_manual_trade_v2');
+                fromLegacy = !!raw;
+            }
+            if (!raw) {
+                raw = localStorage.getItem('xau_manual_trade_v1');
+                fromLegacy = !!raw;
+            }
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            const s = saved && saved.stats;
+            if (!fromLegacy && s && Number.isFinite(s.orders) && Number.isFinite(s.closed) && Number.isFinite(s.wins) && Number.isFinite(s.profit)) {
+                tradeStats = {
+                    orders: Math.max(0, Math.floor(s.orders)),
+                    closed: Math.max(0, Math.floor(s.closed)),
+                    wins: Math.max(0, Math.floor(s.wins)),
+                    profit: s.profit
+                };
+            } else if (fromLegacy) {
+                tradeStats = { orders: 0, closed: 0, wins: 0, profit: 0 };
+            }
+            const p = saved && saved.position;
+            if (p && (p.side === 'long' || p.side === 'short') && Number.isFinite(p.entry) && p.entry > 0 && Number.isFinite(p.lots) && p.lots > 0) {
+                let sl = Number.isFinite(p.sl) && p.sl > 0 ? p.sl : null;
+                let tp = Number.isFinite(p.tp) && p.tp > 0 ? p.tp : null;
+                if (sl !== null && (p.side === 'long' ? sl >= p.entry : sl <= p.entry)) sl = null;
+                if (tp !== null && (p.side === 'long' ? tp <= p.entry : tp >= p.entry)) tp = null;
+                const lev = Number.isFinite(p.leverage) && p.leverage > 0 ? Math.min(2000, p.leverage) : DEFAULT_LEVERAGE;
+                const { margin } = calcBitgetMargin(p.entry, p.lots, lev);
+                openPosition = { side: p.side, entry: p.entry, lots: p.lots, sl, tp, leverage: lev, margin, openTime: p.openTime || Date.now() };
+            }
+            if (fromLegacy) saveTradeState();
+        } catch (e) { /* localStorage 不可用时忽略 */ }
+    }
+
+    function saveTradeState() {
+        try {
+            localStorage.setItem(TRADE_STORE_KEY, JSON.stringify({ stats: tradeStats, position: openPosition }));
+        } catch (e) { /* 忽略 */ }
+    }
+
+    function calcPositionPnl(exitPrice) {
+        if (!openPosition) return 0;
+        const diff = openPosition.side === 'long' ? exitPrice - openPosition.entry : openPosition.entry - exitPrice;
+        // 正常杠杆口径：杠杆只影响保证金，盈亏按名义仓位计算
+        return diff * openPosition.lots * TRADE_CONTRACT_SIZE;
+    }
+
+    function openTradePosition(side, price, lots, sl = null, tp = null, leverage = DEFAULT_LEVERAGE) {
+        if (openPosition) { showToast('已有持仓，请先手动平仓', 'error'); return false; }
+        if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(lots) || lots <= 0) {
+            showToast('价格或手数无效', 'error');
+            return false;
+        }
+        if (sl == null) {
+            const autoSL = side === 'long' ? price - DEFAULT_SL_POINTS : price + DEFAULT_SL_POINTS;
+            if (autoSL > 0) sl = +autoSL.toFixed(2);
+        }
+        const lev = Number.isFinite(leverage) && leverage > 0 ? Math.min(2000, Math.max(1, leverage)) : DEFAULT_LEVERAGE;
+        const entry = +price;
+        const qty = +lots;
+        const { margin } = calcBitgetMargin(entry, qty, lev);
+        openPosition = { side, entry, lots: qty, sl: sl == null ? null : +sl, tp: tp == null ? null : +tp, leverage: lev, margin, openTime: Date.now() };
+        tradeStats.orders++;
+        saveTradeState();
+        updateMyTradeUI();
+        const protect = [];
+        if (sl != null) protect.push(`止损 ${formatNum(sl)}`);
+        if (tp != null) protect.push(`止盈 ${formatNum(tp)}`);
+        showToast(`${side === 'long' ? '做多' : '做空'} ${lots} 手 @ ${formatNum(price)}（${lev}x）已成交${protect.length ? '，' + protect.join('，') : ''}`, 'success');
+        return true;
+    }
+
+    function closePosition(exitPrice, reason) {
+        if (!openPosition) { showToast('当前没有持仓', 'error'); return; }
+        const price = (Number.isFinite(exitPrice) && exitPrice > 0)
+            ? exitPrice
+            : (currentPrice > 0 ? currentPrice : (rawKlines.length ? rawKlines[rawKlines.length - 1].c : 0));
+        if (!(price > 0)) { showToast('行情未就绪，暂时无法平仓', 'error'); return; }
+        const pnl = calcPositionPnl(price);
+        const lots = openPosition.lots;
+        const sideText = openPosition.side === 'long' ? '多单' : '空单';
+        const reasonText = reason || '手动平仓';
+        tradeStats.closed++;
+        if (pnl > 0) tradeStats.wins++;
+        tradeStats.profit = +(tradeStats.profit + pnl).toFixed(2);
+        openPosition = null;
+        saveTradeState();
+        updateMyTradeUI();
+        showToast(`${sideText} ${lots} 手 ${reasonText} @ ${formatNum(price)}，盈亏 ${pnl >= 0 ? '+' : ''}${formatNum(pnl)} USD`, pnl >= 0 ? 'success' : 'error');
+    }
+
+    function checkPositionTriggers(price) {
+        if (!openPosition || !(price > 0)) return;
+        const isLong = openPosition.side === 'long';
+        if (openPosition.sl != null) {
+            const hitSL = isLong ? price <= openPosition.sl : price >= openPosition.sl;
+            if (hitSL) { closePosition(openPosition.sl, '止损触发'); return; }
+        }
+        if (openPosition.tp != null) {
+            const hitTP = isLong ? price >= openPosition.tp : price <= openPosition.tp;
+            if (hitTP) closePosition(openPosition.tp, '止盈触发');
+        }
+    }
+
+    function resetTradeStats() {
+        if (!window.confirm('确定要清空“我的模拟交易”统计和当前持仓吗？')) return;
+        tradeStats = { orders: 0, closed: 0, wins: 0, profit: 0 };
+        openPosition = null;
+        saveTradeState();
+        updateMyTradeUI();
+        showToast('模拟交易统计已重置', 'success');
+    }
+
+    function updateMyTradeUI() {
+        const countEl = document.getElementById('myOrderCount');
+        const winEl = document.getElementById('myWinRate');
+        const profitEl = document.getElementById('myProfit');
+        if (!countEl || !winEl || !profitEl) return;
+
+        countEl.textContent = String(tradeStats.orders);
+        if (tradeStats.closed > 0) {
+            const rate = (tradeStats.wins / tradeStats.closed) * 100;
+            winEl.textContent = rate.toFixed(1) + '%';
+            winEl.style.color = rate >= 50 ? '#0ecb81' : '#f6465d';
+        } else {
+            winEl.textContent = '--';
+            winEl.style.color = '#eaecef';
+        }
+        profitEl.textContent = (tradeStats.profit >= 0 ? '+' : '') + formatNum(tradeStats.profit);
+        profitEl.title = `已平仓累计盈亏：${formatNum(tradeStats.profit)} USD`;
+        profitEl.style.color = tradeStats.profit > 0 ? '#0ecb81' : (tradeStats.profit < 0 ? '#f6465d' : '#eaecef');
+
+        const posText = document.getElementById('myPosText');
+        const floatEl = document.getElementById('myFloatPnl');
+        const btn = document.getElementById('myCloseBtn');
+        const slRow = document.getElementById('mySlTpRow');
+        const slText = document.getElementById('mySlText');
+        const tpText = document.getElementById('myTpText');
+        const levRow = document.getElementById('myLeverageRow');
+        const levText = document.getElementById('myLeverageText');
+        const marginText = document.getElementById('myMarginText');
+        const roiRow = document.getElementById('myRoiRow');
+        const effText = document.getElementById('myEffectiveLevText');
+        const roeText = document.getElementById('myRoeText');
+        if (!posText || !floatEl || !btn || !slRow || !slText || !tpText || !levRow || !levText || !marginText || !roiRow || !effText || !roeText) return;
+
+        if (!openPosition) {
+            posText.textContent = '当前无持仓';
+            posText.style.color = '#848e9c';
+            floatEl.textContent = '';
+            floatEl.title = '浮动盈亏（USD）';
+            btn.textContent = '平仓';
+            btn.disabled = true;
+            slRow.style.display = 'none';
+            levRow.style.display = 'none';
+            roiRow.style.display = 'none';
+            return;
+        }
+
+        posText.textContent = `${openPosition.side === 'long' ? '多' : '空'} ${openPosition.lots} 手 @ ${formatNum(openPosition.entry)}`;
+        posText.style.color = openPosition.side === 'long' ? '#0ecb81' : '#f6465d';
+        const price = currentPrice > 0 ? currentPrice : openPosition.entry;
+        const pnl = calcPositionPnl(price);
+        floatEl.textContent = `${pnl >= 0 ? '浮盈 +' : '浮亏 '}${formatNum(pnl)}`;
+        floatEl.title = `浮动盈亏：${formatNum(pnl)} USD`;
+        floatEl.style.color = pnl > 0 ? '#0ecb81' : (pnl < 0 ? '#f6465d' : '#848e9c');
+        btn.textContent = openPosition.side === 'long' ? '平多' : '平空';
+        btn.disabled = false;
+
+        slRow.style.display = 'flex';
+        slText.textContent = openPosition.sl != null ? `止损 ${formatNum(openPosition.sl)}` : '止损 未设';
+        slText.style.color = openPosition.sl != null ? '#f6465d' : '#848e9c';
+        tpText.textContent = openPosition.tp != null ? `止盈 ${formatNum(openPosition.tp)}` : '止盈 未设';
+        tpText.style.color = openPosition.tp != null ? '#0ecb81' : '#848e9c';
+
+        const lev = openPosition.leverage || DEFAULT_LEVERAGE;
+        const margin = openPosition.margin != null ? openPosition.margin : calcBitgetMargin(openPosition.entry, openPosition.lots, lev).margin;
+        const notional = openPosition.entry * openPosition.lots * TRADE_CONTRACT_SIZE;
+        const effective = margin > 0 ? notional / margin : lev;
+        const effStr = Number(effective.toFixed(1)).toString();
+        const roi = margin > 0 ? pnl / margin * 100 : 0;
+
+        levRow.style.display = 'flex';
+        levText.textContent = `账户杠杆 ${lev}x`;
+        levText.style.color = '#f0b90b';
+        marginText.textContent = `保证金 $${formatNum(margin)}`;
+        marginText.style.color = '#848e9c';
+
+        roiRow.style.display = 'flex';
+        effText.textContent = `实际杠杆 ${effStr}x`;
+        effText.style.color = effective < lev - 0.05 ? '#ff9800' : '#848e9c';
+        roeText.textContent = `ROE ${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
+        roeText.style.color = roi > 0 ? '#0ecb81' : (roi < 0 ? '#f6465d' : '#848e9c');
+    }
+    // ==================== 手动模拟交易结束 ====================
+
+    function updateMarginPreview() {
+        const el = document.getElementById('tradeMarginPreview');
+        const levSel = document.getElementById('tradeLeverage');
+        const riskEl = document.getElementById('tradeRiskWarning');
+        if (!el || !levSel) return;
+        const lev = Math.min(2000, Math.max(1, parseInt(levSel.value, 10) || DEFAULT_LEVERAGE));
+        const type = document.getElementById('tradeOrderType').value;
+        const price = type === 'limit' ? parseFloat(document.getElementById('tradePrice').value) : currentPrice;
+        const lots = parseFloat(document.getElementById('tradeAmount').value);
+        if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(lots) || lots <= 0) {
+            el.textContent = `预计保证金：--（${lev}x）`;
+            if (riskEl) riskEl.style.display = 'none';
+            return;
+        }
+        const { margin, effectiveLeverage } = calcBitgetMargin(price, lots, lev);
+        const effStr = Number(effectiveLeverage.toFixed(1)).toString();
+        el.textContent = `预计保证金：$${formatNum(margin)}（实际 ${effStr}x）`;
+        if (riskEl) {
+            const slRaw = document.getElementById('tradeSL').value.trim();
+            const slParsed = slRaw === '' ? NaN : parseFloat(slRaw);
+            const isLong = currentTradeSide === 'long';
+            const sl = Number.isFinite(slParsed) && slParsed > 0 ? slParsed : (isLong ? price - DEFAULT_SL_POINTS : price + DEFAULT_SL_POINTS);
+            const risk = Math.abs(price - sl) * lots * TRADE_CONTRACT_SIZE;
+            if (margin > 0 && risk > margin) {
+                riskEl.textContent = `⚠ 止损风险 $${formatNum(risk)} > 保证金 $${formatNum(margin)}，真实交易会先强平`;
+                riskEl.style.display = 'block';
+            } else {
+                riskEl.style.display = 'none';
+            }
+        }
+    }
+
     function openTradeModal(side) {
-        document.getElementById('tradeModalTitle').innerText = (side === 'buy' ? '买入' : '卖出') + ' XAUUSD';
+        if (openPosition) {
+            showToast(`已有${openPosition.side === 'long' ? '多' : '空'}单持仓，请先手动平仓`, 'error');
+            return;
+        }
+        if (!(currentPrice > 0)) {
+            showToast('行情未就绪，请稍候', 'error');
+            return;
+        }
+        currentTradeSide = side === 'sell' ? 'short' : 'long';
+        document.getElementById('tradeModalTitle').innerText = (side === 'buy' ? '买入/做多' : '卖出/做空') + ' XAUUSD';
+        document.getElementById('tradeOrderType').value = 'market';
+        document.getElementById('tradePriceRow').style.display = 'none';
+        document.getElementById('tradeAmount').value = '';
+        document.getElementById('tradePrice').value = '';
+        document.getElementById('tradeSL').value = '';
+        document.getElementById('tradeTP').value = '';
+        document.getElementById('tradeSL').placeholder = side === 'buy' ? '留空自动 5 点（低于入场）' : '留空自动 5 点（高于入场）';
+        document.getElementById('tradeTP').placeholder = side === 'buy' ? '可选，高于入场价' : '可选，低于入场价';
+        document.getElementById('tradeLeverage').value = String(DEFAULT_LEVERAGE);
+        updateMarginPreview();
         document.getElementById('tradeModalOverlay').classList.add('show');
     }
     function closeTradeModal() { document.getElementById('tradeModalOverlay').classList.remove('show'); }
-    function confirmTrade() { showToast('模拟下单已提交（演示环境）', 'success'); closeTradeModal(); }
+    function confirmTrade() {
+        if (openPosition) { closeTradeModal(); showToast('已有持仓，请先手动平仓', 'error'); return; }
+        const type = document.getElementById('tradeOrderType').value;
+        const lots = Math.round(parseFloat(document.getElementById('tradeAmount').value) * 100) / 100;
+        const price = type === 'limit' ? parseFloat(document.getElementById('tradePrice').value) : currentPrice;
+        const leverage = Math.min(2000, Math.max(1, parseInt(document.getElementById('tradeLeverage').value, 10) || DEFAULT_LEVERAGE));
+        if (!Number.isFinite(lots) || lots < 0.01) { showToast('请输入有效手数（最小 0.01）', 'error'); return; }
+        if (lots > 100) { showToast('单笔手数不能超过 100', 'error'); return; }
+        if (!Number.isFinite(price) || price <= 0) { showToast(type === 'limit' ? '请输入有效限价' : '行情未就绪，请稍候', 'error'); return; }
+        if (type === 'limit' && currentPrice > 0 && Math.abs(price - currentPrice) / currentPrice > 0.1) {
+            showToast('限价偏离现价超过 10%，请重新输入', 'error');
+            return;
+        }
+        const slRaw = document.getElementById('tradeSL').value.trim();
+        const tpRaw = document.getElementById('tradeTP').value.trim();
+        const sl = slRaw === '' ? null : parseFloat(slRaw);
+        const tp = tpRaw === '' ? null : parseFloat(tpRaw);
+        if (slRaw !== '' && (!Number.isFinite(sl) || sl <= 0)) { showToast('请输入有效止损价', 'error'); return; }
+        if (tpRaw !== '' && (!Number.isFinite(tp) || tp <= 0)) { showToast('请输入有效止盈价', 'error'); return; }
+        const isLong = currentTradeSide === 'long';
+        if (sl !== null && (isLong ? sl >= price : sl <= price)) {
+            showToast(isLong ? '做多止损价需低于入场价' : '做空止损价需高于入场价', 'error');
+            return;
+        }
+        if (tp !== null && (isLong ? tp <= price : tp >= price)) {
+            showToast(isLong ? '做多止盈价需高于入场价' : '做空止盈价需低于入场价', 'error');
+            return;
+        }
+        if (openTradePosition(currentTradeSide, price, lots, sl, tp, leverage)) closeTradeModal();
+    }
 
     document.getElementById('indicator-buttons').addEventListener('click', function(e) {
         const span = e.target.closest('span[data-indicator]');
@@ -1718,7 +2388,28 @@
         this.classList.toggle('active', structState.plan);
         updateChart();
     });
+    document.getElementById('toggleTrend').addEventListener('click', function() {
+        structState.trend = !structState.trend;
+        this.classList.toggle('active', structState.trend);
+        updateChart();
+    });
 
+    document.getElementById('tradeOrderType').addEventListener('change', function() {
+        const isLimit = this.value === 'limit';
+        document.getElementById('tradePriceRow').style.display = isLimit ? 'flex' : 'none';
+        if (isLimit) {
+            const priceInput = document.getElementById('tradePrice');
+            if (!priceInput.value && currentPrice > 0) priceInput.value = currentPrice.toFixed(2);
+        }
+        updateMarginPreview();
+    });
+    document.getElementById('tradeAmount').addEventListener('input', updateMarginPreview);
+    document.getElementById('tradeLeverage').addEventListener('change', updateMarginPreview);
+    document.getElementById('tradePrice').addEventListener('input', updateMarginPreview);
+    document.getElementById('tradeSL').addEventListener('input', updateMarginPreview);
+
+    loadTradeState();
+    updateMyTradeUI();
     loadRealData(currentInterval);
     initWebSocket();
     window.addEventListener('resize', () => myChart.resize());
