@@ -124,6 +124,86 @@
         .manual-item span.highlight-red { color: #f6465d; }
         .manual-footer { font-size: 11px; color: #848e9c; border-top: 1px dashed #434651; padding-top: 8px; margin-top: 4px; font-style: italic; }
 
+        /* 北京时间盯盘建议 */
+        .watch-panel {
+            position: absolute;
+            left: 120px;
+            bottom: 30px;
+            background: rgba(24, 28, 36, 0.96);
+            border: 1px solid #f0b90b;
+            border-radius: 8px;
+            padding: 12px 14px;
+            width: 330px;
+            z-index: 22;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .watch-panel.collapsed {
+            width: 44px; height: 44px; padding: 0;
+            justify-content: center; align-items: center;
+            border-radius: 50%; cursor: pointer;
+        }
+        .watch-panel.collapsed .watch-header,
+        .watch-panel.collapsed .watch-content { display: none; }
+        .watch-panel.collapsed .watch-icon-only { display: flex; }
+        .watch-icon-only {
+            display: none; font-size: 20px; color: #f0b90b;
+            justify-content: center; align-items: center;
+            width: 100%; height: 100%;
+            position: relative;
+        }
+        .watch-icon-only::after {
+            content: ''; position: absolute; top: 6px; right: 6px;
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #f6465d;
+            animation: watchPulse 1.8s infinite;
+        }
+        @keyframes watchPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(246,70,93,0.65); }
+            50% { box-shadow: 0 0 0 6px rgba(246,70,93,0); }
+        }
+        .watch-panel.collapsed:hover { transform: translateY(-2px); border-color: #ffd24a; }
+        .watch-header { display: flex; justify-content: space-between; align-items: center; }
+        .watch-title { font-size: 13px; font-weight: bold; color: #f0b90b; display: flex; align-items: center; gap: 6px; }
+        .watch-ctrl-btns { display: flex; gap: 4px; }
+        .watch-ctrl-btns button {
+            background: #2b3139; color: #848e9c; border: 1px solid #434651;
+            border-radius: 3px; width: 22px; height: 22px; cursor: pointer;
+            font-weight: bold; font-size: 12px; display: flex;
+            justify-content: center; align-items: center; transition: all 0.2s;
+        }
+        .watch-ctrl-btns button:hover { background: #434651; color: #fff; }
+        .watch-content { display: flex; flex-direction: column; gap: 7px; }
+        .watch-clock { font-size: 11px; color: #848e9c; letter-spacing: 0.5px; }
+        .watch-status {
+            font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px;
+            border: 1px solid rgba(41,98,255,0.4); background: rgba(41,98,255,0.12);
+            color: #5b8cff;
+        }
+        .watch-status.hot { border-color: rgba(240,185,11,0.45); background: rgba(240,185,11,0.12); color: #f0b90b; }
+        .watch-status.quiet { border-color: #434651; background: rgba(132,142,156,0.1); color: #848e9c; }
+        .watch-grid { display: flex; flex-direction: column; gap: 2px; }
+        .watch-row {
+            display: flex; justify-content: space-between; gap: 8px;
+            font-size: 11px; line-height: 1.4; padding: 3px 6px;
+            border-left: 2px solid transparent; border-radius: 3px;
+            color: #d1d4dc;
+        }
+        .watch-row .w-time { font-weight: bold; color: #f0b90b; white-space: nowrap; }
+        .watch-row .w-desc { color: #848e9c; text-align: right; }
+        .watch-row.active { background: rgba(240,185,11,0.12); border-left-color: #f0b90b; }
+        .watch-row.quiet .w-time { color: #848e9c; }
+        .watch-row.quiet .w-desc { color: #5e6673; }
+        .watch-tip {
+            font-size: 10px; color: #848e9c; line-height: 1.5;
+            border-top: 1px dashed #434651; padding-top: 7px; margin-top: 1px;
+        }
+
         .indicators { display: flex; gap: 15px; padding: 8px 20px; font-size: 11px; color: #848e9c; border-top: 1px solid #2b3139; flex-shrink: 0; margin-bottom: 10px; align-items: center; }
         .indicators span { cursor: pointer; padding: 2px 6px; border-radius: 4px; transition: all 0.2s; user-select: none; }
         .indicators span.active { color: #f0b90b; background: rgba(240,185,11,0.1); }
@@ -314,6 +394,32 @@
                         总结：代码是“狙击枪瞄准镜”，扣动扳机的人是你。每天最多 3 单，严格止损，胜率超 40% 即可长期盈利。
                     </div>
                 </div>
+
+                <div class="watch-panel collapsed" id="watchPanel">
+                    <div class="watch-icon-only" onclick="toggleWatchPanel(event)" title="点击展开北京时间盯盘建议">⏰</div>
+                    <div class="watch-header">
+                        <div class="watch-title"><span>⏰ 北京时间盯盘建议</span></div>
+                        <div class="watch-ctrl-btns">
+                            <button onclick="toggleWatchPanel(event)" title="收起为图标">_</button>
+                        </div>
+                    </div>
+                    <div class="watch-content">
+                        <div class="watch-clock" id="watchClock">北京时间 --:--:--</div>
+                        <div class="watch-status" id="watchStatus">当前：--</div>
+                        <div class="watch-grid">
+                            <div class="watch-row" data-start="9" data-end="11"><span class="w-time">🔥 09:00–11:00</span><span class="w-desc">亚洲/中国开盘</span></div>
+                            <div class="watch-row" data-start="13" data-end="14"><span class="w-time">⚡ 13:00–14:00</span><span class="w-desc">亚洲午后</span></div>
+                            <div class="watch-row" data-start="20" data-end="23"><span class="w-time">🔥 20:00–23:00</span><span class="w-desc">美盘前段</span></div>
+                            <div class="watch-row" data-start="21" data-end="24"><span class="w-time">🔥 21:00–00:00</span><span class="w-desc">美盘数据/开盘</span></div>
+                            <div class="watch-row" data-start="22" data-end="25"><span class="w-time">⚡ 22:00–01:00</span><span class="w-desc">美盘延续</span></div>
+                            <div class="watch-row" data-start="1" data-end="3"><span class="w-time">⚡ 01:00–03:00</span><span class="w-desc">美盘尾段</span></div>
+                            <div class="watch-row quiet" data-start="3" data-end="7"><span class="w-time">😴 03:00–07:00</span><span class="w-desc">低波动，少动</span></div>
+                            <div class="watch-row quiet" data-start="12" data-end="13"><span class="w-time">😴 12:00–13:00</span><span class="w-desc">午间清淡</span></div>
+                            <div class="watch-row quiet" data-start="15" data-end="20"><span class="w-time">😴 15:00–20:00</span><span class="w-desc">欧洲盘偏淡</span></div>
+                        </div>
+                        <div class="watch-tip">基于近 30 天 1h 统计 · 冬令时数据窗口 21:30 / 23:00<br>非农、CPI、FOMC 以财经日历为准</div>
+                    </div>
+                </div>
             </div>
             
             <div class="indicators" id="indicator-buttons">
@@ -450,6 +556,13 @@
     let currentGuideScale = 1.0;
     let isGuideCollapsed = false;
     let isManualCollapsed = false;
+    let isWatchCollapsed = true;
+
+    // 右侧价格刻度：滚轮做垂直缩放，双击复位
+    let priceZoom = 1;
+    let priceAnchor = null;
+    let lastYRange = { yMin: 0, yMax: 100 };
+    let priceZoomFrame = null;
 
     function showToast(msg, type = 'error') {
         const el = document.createElement('div');
@@ -484,6 +597,57 @@
         } else {
             panel.classList.remove('collapsed');
         }
+    }
+
+    // 北京时间盯盘建议：折叠成图标，展开后按当前小时高亮活跃窗口
+    function watchInWindow(hour, start, end) {
+        if (end <= 24) return hour >= start && hour < end;
+        return hour >= start || hour < (end - 24);
+    }
+
+    function getWatchPhase(hour) {
+        if (hour >= 21 || hour < 1) return { text: '美盘数据/开盘活跃', cls: 'hot' };
+        if (hour >= 9 && hour < 11) return { text: '亚洲/中国开盘活跃', cls: 'hot' };
+        if (hour >= 20) return { text: '美盘前段活跃', cls: 'hot' };
+        if (hour >= 13 && hour < 14) return { text: '亚洲午后活跃', cls: 'normal' };
+        if (hour >= 1 && hour < 3) return { text: '美盘尾段', cls: 'normal' };
+        if (hour >= 3 && hour < 7) return { text: '低波动，少动', cls: 'quiet' };
+        if (hour >= 12 && hour < 13) return { text: '午间清淡', cls: 'quiet' };
+        if (hour >= 15 && hour < 20) return { text: '欧洲盘偏淡', cls: 'quiet' };
+        return { text: '常规波动', cls: 'normal' };
+    }
+
+    function updateWatchClock() {
+        const fmt = new Intl.DateTimeFormat('zh-CN', {
+            timeZone: 'Asia/Shanghai', hour12: false, hourCycle: 'h23',
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        const parts = {};
+        fmt.formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+        const hour = parseInt(parts.hour, 10);
+
+        const clock = document.getElementById('watchClock');
+        const status = document.getElementById('watchStatus');
+        if (!clock || !status) return;
+        clock.textContent = `北京时间 ${parts.hour}:${parts.minute}:${parts.second}`;
+
+        const phase = getWatchPhase(hour);
+        status.textContent = `当前：${phase.text}`;
+        status.className = `watch-status ${phase.cls}`;
+
+        document.querySelectorAll('#watchPanel .watch-row').forEach(row => {
+            const start = parseInt(row.dataset.start, 10);
+            const end = parseInt(row.dataset.end, 10);
+            row.classList.toggle('active', watchInWindow(hour, start, end));
+        });
+    }
+
+    function toggleWatchPanel(e) {
+        if (e) e.stopPropagation();
+        const panel = document.getElementById('watchPanel');
+        isWatchCollapsed = !isWatchCollapsed;
+        panel.classList.toggle('collapsed', isWatchCollapsed);
+        if (!isWatchCollapsed) updateWatchClock();
     }
 
     function changeGuideScale(delta, e) {
@@ -1246,6 +1410,8 @@
     }
 
     async function loadRealData(interval) {
+        priceZoom = 1;
+        priceAnchor = null;
         try {
             rawKlines = [];
             structResult = { fvg: null, fvgs: [], msb: null, plan: null, supports: [], resistances: [] };
@@ -1534,10 +1700,13 @@
                 const fillColor = isBull ? `rgba(38,166,154,${fillAlpha})` : `rgba(239,83,80,${fillAlpha})`;
 
                 const startIdx = Math.max(0, f.startIndex - 1);
-                const startX = dates[startIdx] || dates[0];
-                
-                const endIdx = Math.min(dates.length - 1, f.startIndex + 5); 
-                const endX = dates[endIdx] || dates[dates.length - 1];
+                // 用类目索引而不是 HH:mm 字符串：同一天内时间标签会重复，
+                // ECharts 会把重复字符串定位到最后一次出现，导致 FVG 全部挤到最右侧。
+                const startX = startIdx;
+
+                const lastRealIdx = Math.max(0, rawKlines.length - 1);
+                const endIdx = Math.min(lastRealIdx, f.startIndex + 5);
+                const endX = endIdx;
 
                 marks.markAreas.push([
                     {
@@ -1560,7 +1729,7 @@
                 const entryLevel = isBull ? f.top : f.bottom;
                 const buffer = (f.top - f.bottom) * 0.3;
 
-                const waitAreaEndX = dates[Math.min(dates.length - 1, f.startIndex + 5)] || dates[dates.length - 1];
+                const waitAreaEndX = endIdx;
 
                 marks.markAreas.push([
                     { 
@@ -1582,7 +1751,7 @@
                 ]);
 
                 // FVG 上下沿参考线：延伸到最新K线，副缺口弱化
-                const refEndX = dates[dates.length - 1] || endX;
+                const refEndX = lastRealIdx;
                 const edgeStyle = {
                     color: baseColor, type: 'dashed',
                     width: isPrimary ? 1.2 : 1, opacity: isPrimary ? 0.9 : 0.25
@@ -1622,7 +1791,7 @@
                 const c3 = klines[f.index];
                 if (Array.isArray(c1) && Array.isArray(c2) && Array.isArray(c3) && c1[0] !== '-' && c2[0] !== '-' && c3[0] !== '-') {
                     const badge = (idx, y, up, text) => ({
-                        coord: [dates[idx], y],
+                        coord: [idx, y],
                         symbol: 'circle',
                         symbolSize: isPrimary ? 13 : 10,
                         symbolOffset: [0, up ? -20 : 20],
@@ -1710,6 +1879,58 @@
         return marks;
     }
 
+    function applyPriceZoomToRange(minLow, maxHigh) {
+        if (priceZoom === 1) return { minLow, maxHigh };
+        const center = Number.isFinite(priceAnchor) ? priceAnchor : (minLow + maxHigh) / 2;
+        const baseHalf = Math.max((maxHigh - minLow) / 2, 0.5);
+        const half = baseHalf / priceZoom;
+        return { minLow: center - half, maxHigh: center + half };
+    }
+
+    function getMainGridRect() {
+        try {
+            const grid = myChart.getModel().getComponent('grid', 0);
+            const rect = grid && grid.coordinateSystem && grid.coordinateSystem.getRect();
+            if (rect && rect.width > 0 && rect.height > 0) return rect;
+        } catch (e) {}
+        const w = chartDom.clientWidth || 800;
+        const h = chartDom.clientHeight || 500;
+        return { x: 10, y: h * 0.02, width: w - 80, height: h * 0.75 };
+    }
+
+    function getCurrentYExtent() {
+        try {
+            const axis = myChart.getModel().getComponent('yAxis', 0).axis;
+            const ext = axis.scale.getExtent();
+            if (ext && isFinite(ext[0]) && isFinite(ext[1]) && ext[1] > ext[0]) return ext;
+        } catch (e) {}
+        return [lastYRange.yMin, lastYRange.yMax];
+    }
+
+    function isOverPriceScale(e) {
+        if (!chartInitialized) return false;
+        const g = getMainGridRect();
+        const rect = chartDom.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        // 只命中主图右侧价格轴，成交量/MACD 的轴不参与
+        return x >= g.x + g.width - 1 && x <= rect.width && y >= g.y && y <= g.y + g.height;
+    }
+
+    function schedulePriceZoomRender() {
+        if (priceZoomFrame) return;
+        priceZoomFrame = requestAnimationFrame(() => {
+            priceZoomFrame = null;
+            updateChart();
+        });
+    }
+
+    function resetPriceScale() {
+        priceZoom = 1;
+        priceAnchor = null;
+        updateChart();
+    }
+
     function calculateYRange(startIdx, endIdx, klines, series, plan) {
         let minLow = Infinity, maxHigh = -Infinity;
         for (let i = startIdx; i <= endIdx; i++) {
@@ -1747,13 +1968,20 @@
         }
         if (!isFinite(minLow)) minLow = 0;
         if (!isFinite(maxHigh)) maxHigh = 100;
+
+        const zoomed = applyPriceZoomToRange(minLow, maxHigh);
+        minLow = zoomed.minLow;
+        maxHigh = zoomed.maxHigh;
+
         const padding = (maxHigh - minLow) * 0.08 || 5;
-        
-        let yInterval;
-        if (['1m', '5m', '15m', '30m'].includes(currentInterval)) {
-            yInterval = 5; 
-        } else {
-            yInterval = (maxHigh + padding - (minLow - padding)) / 23;
+
+        let yInterval = null;
+        if (priceZoom === 1) {
+            if (['1m', '5m', '15m', '30m'].includes(currentInterval)) {
+                yInterval = 5;
+            } else {
+                yInterval = (maxHigh + padding - (minLow - padding)) / 23;
+            }
         }
 
         return {
@@ -1910,6 +2138,7 @@
         }
 
         const initYRange = calculateYRange(zoomStartIdx, zoomEndIdx, klines, series, structResult.plan);
+        lastYRange = initYRange;
         yAxes[0].min = initYRange.yMin; 
         yAxes[0].max = initYRange.yMax; 
         yAxes[0].interval = initYRange.yInterval;
@@ -2407,6 +2636,40 @@
     document.getElementById('tradeLeverage').addEventListener('change', updateMarginPreview);
     document.getElementById('tradePrice').addEventListener('input', updateMarginPreview);
     document.getElementById('tradeSL').addEventListener('input', updateMarginPreview);
+
+    chartDom.addEventListener('wheel', function(e) {
+        if (!isOverPriceScale(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.deltaY) return;
+
+        const g = getMainGridRect();
+        const rect = chartDom.getBoundingClientRect();
+        const y = e.clientY - rect.top;
+        const ext = getCurrentYExtent();
+        const ratio = Math.max(0, Math.min(1, (y - g.y) / g.height));
+        priceAnchor = ext[1] - ratio * (ext[1] - ext[0]);
+
+        const factor = Math.exp(-e.deltaY * 0.0015);
+        priceZoom = Math.max(0.2, Math.min(10, priceZoom * factor));
+        schedulePriceZoomRender();
+    }, { passive: false, capture: true });
+
+    chartDom.addEventListener('mousemove', function(e) {
+        chartDom.style.cursor = isOverPriceScale(e) ? 'ns-resize' : '';
+    });
+    chartDom.addEventListener('mouseleave', function() {
+        chartDom.style.cursor = '';
+    });
+    chartDom.addEventListener('dblclick', function(e) {
+        if (!isOverPriceScale(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        resetPriceScale();
+    });
+
+    updateWatchClock();
+    setInterval(updateWatchClock, 1000);
 
     loadTradeState();
     updateMyTradeUI();
